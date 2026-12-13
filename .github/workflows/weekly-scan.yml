@@ -30,6 +30,7 @@ jobs:
       - name: Run scans
         env:
           TIME_BUDGET_MIN: "300"
+          PYTHONUNBUFFERED: "1"
         run: python run.py
 
       - name: Commit reports and fundamentals cache
