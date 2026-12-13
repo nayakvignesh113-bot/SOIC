@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOIC Stock Scans</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f6f7f9;--panel:#fff;--ink:#1b1f24;--mute:#677180;--line:#e3e6eb;--acc:#1f5eff;--up:#0a7d3c;--dn:#c62828;--chip:#eef1f6}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 18px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0 8px 0 0;white-space:nowrap}
+select,input{font:inherit;padding:6px 9px;border:1px solid var(--line);border-radius:7px;background:#fff}
+#q{width:220px}
+.pill{padding:3px 10px;border-radius:99px;font-weight:600;font-size:12.5px;white-space:nowrap}
+.UP{background:#dff3e6;color:var(--up)}.PRESS{background:#fff3d6;color:#8a5a00}.CORR{background:#fde2e2;color:var(--dn)}
+#mkt{color:var(--mute);font-size:12.5px}
+.wrap{display:flex;min-height:calc(100vh - 58px)}
+nav{width:270px;flex:none;background:var(--panel);border-right:1px solid var(--line);overflow:auto;max-height:calc(100vh - 58px);position:sticky;top:58px}
+nav h3{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:16px 14px 6px}
+nav a{display:flex;justify-content:space-between;gap:8px;padding:6px 14px;color:var(--ink);text-decoration:none;border-left:3px solid transparent}
+nav a:hover{background:var(--chip)}
+nav a.on{background:#e8eeff;border-left-color:var(--acc);font-weight:600}
+nav .n{color:var(--mute);font-variant-numeric:tabular-nums;font-size:12.5px}
+nav .new{color:var(--up);font-weight:600}
+main{flex:1;min-width:0;padding:18px 22px}
+h2{margin:0 0 4px;font-size:20px}
+.meta{color:var(--mute);margin-bottom:12px}
+.badge{display:inline-block;padding:1px 8px;border-radius:5px;font-size:11.5px;font-weight:600;margin-left:6px;vertical-align:2px}
+.published{background:#dff3e6;color:var(--up)}.partial{background:#fff3d6;color:#8a5a00}.ours{background:var(--chip);color:var(--mute)}
+.tw{overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{position:sticky;top:0;background:#fafbfc;font-size:12px;color:var(--mute);cursor:pointer;user-select:none}
+th:hover{color:var(--ink)}
+td.l,th.l{text-align:left}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#f7f9ff}
+.pos{color:var(--up)}.neg{color:var(--dn)}
+.sym{font-weight:600}.nm{color:var(--mute);font-size:12px;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.nw{color:var(--up);font-size:11px;font-weight:700;margin-left:4px}
+.lnk a{margin-left:6px;font-size:12px;color:var(--acc);text-decoration:none}
+tr.det td{background:#fbfcfe;text-align:left;white-space:normal;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 18px;font-size:12.5px}
+.grid div{display:flex;justify-content:space-between;border-bottom:1px dotted var(--line);padding:2px 0}
+.grid span{color:var(--mute)}
+.inscans{margin:10px 0 4px}.inscans b{margin-right:6px}
+.chip{display:inline-block;background:var(--chip);border-radius:6px;padding:2px 8px;margin:2px;font-size:12px;cursor:pointer}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.card .k{color:var(--mute);font-size:12px}.card .v{font-size:19px;font-weight:650}.card .v.t{font-size:15px}
+.warn{background:#fff3d6;border:1px solid #f0d28a;border-radius:9px;padding:9px 12px;margin-bottom:12px}
+.tick{color:var(--up);font-weight:700}.dot{color:#b8bfca}
+#msg{padding:40px;color:var(--mute)}
+@media (max-width:800px){.wrap{flex-direction:column}nav{width:100%;max-height:none;position:static}#q{width:150px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>SOIC Stock Scans</h1>
+  <label>Week <select id="wk"></select></label>
+  <input id="q" placeholder="Find stock (e.g. TATAELXSI)">
+  <span id="pill" class="pill"></span><span id="mkt"></span>
+</header>
+<div class="wrap">
+  <nav id="nav"></nav>
+  <main id="main"><div id="msg">Loading…</div></main>
+</div>
+<script>
+const OWNER = "nayakvignesh113-bot", REPO = "SOIC";
+const COLS = [ // [key, label, decimals, signed]
+  ["close","Price",1], ["ret_1w","1W %",1,1], ["ret_3m","3M %",1,1], ["rs","RS",0], ["off_high","Off 52wH %",1],
+  ["mcap_cr","MCap Cr",0], ["pe","P/E",1], ["sales_yoy","Sales YoY %",0,1], ["np_yoy","PAT YoY %",0,1],
+  ["roce","ROCE %",1], ["inst_d1q","ΔInst 1Q pp",1,1], ["NEW_score","NEW /6",0]];
+const LABEL = {gap_pct:"Gap %",ret_1d:"1D %",turnover_cr:"Turnover Cr",cwip_ratio:"CWIP/FA %",eps_yoy:"EPS YoY %",
+  alpha_3m:"α 3M pp",alpha_1y:"α 1Y pp",ind_alpha_3m:"vs Ind 3M pp",ind_alpha_1y:"vs Ind 1Y pp",deal_pct_mcap:"Deal % MCap",
+  insider_net_cr:"Insider net Cr",next_result_days:"Results in (days)",result_gap:"Result gap %",opm_q:"OPM Q %"};
+const NEWCOLS = [["N1","N1 EPS power"],["N2","N2 Run-rate"],["N3","N3 Highs"],["N4","N4 Supply"],["N5","N5 Leader"],["N6","N6 Inst."]];
+let W = {}, PREV = null, view = null, sortK = null, sortD = -1, openSym = null;
+
+const $ = s => document.querySelector(s);
+const num = v => (v === "" || v === null || v === undefined || Number.isNaN(+v)) ? null : +v;
+const f = (v, d = 1, sg = 0) => { v = num(v); if (v === null) return "–"; const s = v.toLocaleString("en-IN", {maximumFractionDigits: d, minimumFractionDigits: d}); return sg && v > 0 ? "+" + s : s; };
+const cls = (v, sg) => { v = num(v); return !sg || v === null ? "" : v > 0 ? "pos" : v < 0 ? "neg" : ""; };
+const truthy = v => v === true || v === "TRUE" || v === 1 || v === "1" || v === "True";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function sheetRows(wb, name) { // first column = index (symbol)
+  const a = XLSX.utils.sheet_to_json(wb.Sheets[name], {header: 1, defval: null, raw: true});
+  if (!a.length) return {head: [], rows: []};
+  const head = a[0].map(x => x == null ? "" : String(x));
+  return {head, rows: a.slice(1).filter(r => r.some(x => x !== null)).map(r => Object.fromEntries(head.map((h, i) => [i === 0 ? "_id" : h, r[i]])))};
+}
+
+async function dates() {
+  try {
+    const r = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/reports`);
+    if (r.ok) return (await r.json()).map(x => x.name).filter(n => /^\d{4}-\d\d-\d\d\.xlsx$/.test(n)).map(n => n.slice(0, 10)).sort().reverse();
+  } catch (e) {}
+  const l = await fetch("reports/latest.json").then(r => r.ok ? r.json() : null).catch(() => null);
+  return l ? [l.date] : [];
+}
+
+async function loadWeek(d, list) {
+  $("#main").innerHTML = '<div id="msg">Loading ' + d + '…</div>';
+  const buf = await fetch(`reports/${d}.xlsx`).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
+  const wb = XLSX.read(buf, {type: "array"});
+  const summ = sheetRows(wb, "Summary").rows;
+  const names = wb.SheetNames;
+  const scans = summ.map((s, i) => ({...s, category: s.category ?? s._id, sheet: names[4 + i], rows: sheetRows(wb, names[4 + i]).rows}));
+  const all = sheetRows(wb, "All features").rows;
+  const feat = Object.fromEntries(all.map(r => [r._id, r]));
+  const mk = Object.fromEntries(sheetRows(wb, "Market").rows.map(r => [r._id, r.value]));
+  const inds = sheetRows(wb, "Industries").rows;
+  const nw = sheetRows(wb, "7-NEW").rows;
+  const member = {};
+  for (const s of scans) for (const r of s.rows) (member[r._id] ||= []).push(s.scan);
+  for (const r of nw) (member[r._id] ||= []).push("7-NEW");
+  W = {date: d, scans, feat, mk, inds, nw, member};
+  PREV = null;
+  const i = list.indexOf(d);
+  if (i >= 0 && i + 1 < list.length) {
+    try {
+      const pb = await fetch(`reports/${list[i + 1]}.xlsx`).then(r => r.arrayBuffer());
+      const pw = XLSX.read(pb, {type: "array", sheets: names.slice(3, 4 + scans.length)});
+      PREV = {"7-NEW": new Set(sheetRows(pw, "7-NEW").rows.map(r => r._id))};
+      scans.forEach((s, j) => { const sh = pw.SheetNames.find(n => n === s.sheet); PREV[s.scan] = new Set(sh ? sheetRows(pw, sh).rows.map(r => r._id) : []); });
+    } catch (e) { PREV = null; }
+  }
+  header(); navBuild(); route();
+}
+
+function header() {
+  const st = String(W.mk.status || "");
+  const p = $("#pill"); p.textContent = st || "–";
+  p.className = "pill " + (st.startsWith("CONFIRMED") ? "UP" : st.startsWith("UPTREND") ? "PRESS" : "CORR");
+  $("#mkt").textContent = `Nifty 500 ${f(W.mk.n500, 0)} · above 200-DMA ${f(W.mk.pct_above_200, 0)}% · dist. days ${f(W.mk.dist_days, 0)}`;
+}
+
+function isNew(scan, sym) { return PREV && PREV[scan] && !PREV[scan].has(sym); }
+
+function navBuild() {
+  let h = `<h3>Overview</h3><a data-v="market">Market & industries</a><a data-v="7-NEW"><span>7-NEW scan</span><span class="n">${W.nw.length}${newCount("7-NEW", W.nw)}</span></a>`;
+  let cat = null;
+  for (const s of W.scans) {
+    if (s.category !== cat) { cat = s.category; h += `<h3>${esc(cat)}</h3>`; }
+    h += `<a data-v="${esc(s.scan)}"><span>${esc(s.scan)}</span><span class="n">${s.rows.length}${newCount(s.scan, s.rows)}</span></a>`;
+  }
+  $("#nav").innerHTML = h;
+  $("#nav").querySelectorAll("a").forEach(a => a.onclick = () => { location.hash = encodeURIComponent(a.dataset.v); });
+}
+function newCount(scan, rows) { if (!PREV || !PREV[scan]) return ""; const n = rows.filter(r => !PREV[scan].has(r._id)).length; return n ? ` <span class="new">+${n}</span>` : ""; }
+
+function route() {
+  const v = decodeURIComponent(location.hash.slice(1)) || "market";
+  view = v; openSym = null;
+  $("#nav").querySelectorAll("a").forEach(a => a.classList.toggle("on", a.dataset.v === v));
+  if (v === "market") return market();
+  if (v.startsWith("stock:")) return stock(v.slice(6));
+  if (v === "7-NEW") { sortK = "NEW_score"; sortD = -1; return newView(); }
+  const s = W.scans.find(x => x.scan === v);
+  if (!s) return market();
+  const keys = s.rows.length ? Object.keys(s.rows[0]) : [];
+  const key = keys[keys.indexOf("url") + 1]; // the scan's own metric sits right after "url" in each sheet
+  const others = keys.filter(k => k !== "_id" && k !== key && !["name","industry","url"].includes(k) && !COLS.some(c => c[0] === k));
+  const extra = (key && keys.indexOf("url") >= 0 ? [key] : []).concat(others);
+  sortK = extra[0] || "rs"; sortD = ["off_high", "next_result_days"].includes(sortK) ? 1 : -1;
+  scanView(s, extra);
+}
+
+function warnBox() { const w = W.mk.warnings; return w ? `<div class="warn">⚠ ${esc(w)}</div>` : ""; }
+
+function sorted(rows) {
+  return [...rows].sort((a, b) => { const x = num(a[sortK]), y = num(b[sortK]); if (x === null && y === null) return 0; if (x === null) return 1; if (y === null) return -1; return (x - y) * sortD; });
+}
+
+function stockCell(sym, scan) {
+  const r = W.feat[sym] || {};
+  return `<td class="l"><span class="sym">${esc(sym)}</span>${scan && isNew(scan, sym) ? '<span class="nw">NEW</span>' : ""}<span class="lnk"><a href="${esc(r.url || `https://www.screener.in/company/${sym}/`)}" target="_blank" onclick="event.stopPropagation()">Screener</a><a href="https://www.tradingview.com/chart/?symbol=NSE:${encodeURIComponent(sym)}" target="_blank" onclick="event.stopPropagation()">Chart</a></span><div class="nm">${esc(r.name || "")}</div></td>`;
+}
+
+function table(rows, cols, scan, extraHtml) {
+  const th = `<tr><th class="l">Stock</th><th class="l">Industry</th>${cols.map(c => `<th data-k="${c[0]}">${c[1]}${sortK === c[0] ? (sortD < 0 ? " ▾" : " ▴") : ""}</th>`).join("")}</tr>`;
+  const body = sorted(rows).map(r => {
+    const F = W.feat[r._id] || r;
+    const tds = cols.map(c => {
+      const v = r[c[0]] ?? F[c[0]];
+      if (c[3] === "b") return `<td>${truthy(v) ? '<span class="tick">✓</span>' : '<span class="dot">·</span>'}</td>`;
+      return `<td class="${cls(v, c[3])}">${f(v, c[2] ?? 1, c[3])}</td>`;
+    }).join("");
+    const row = `<tr data-s="${esc(r._id)}">${stockCell(r._id, scan)}<td class="l">${esc(F.industry || "")}</td>${tds}</tr>`;
+    return row + (openSym === r._id ? `<tr class="det"><td colspan="${cols.length + 2}">${detail(r._id)}</td></tr>` : "");
+  }).join("");
+  return `${extraHtml || ""}<div class="tw"><table><thead>${th}</thead><tbody>${body || `<tr><td class="l" colspan="${cols.length + 2}">No stocks matched this week.</td></tr>`}</tbody></table></div>`;
+}
+
+function wire(rerender) {
+  $("#main").querySelectorAll("th[data-k]").forEach(t => t.onclick = () => { const k = t.dataset.k; sortD = sortK === k ? -sortD : -1; sortK = k; rerender(); });
+  $("#main").querySelectorAll("tbody tr[data-s]").forEach(t => t.onclick = () => { openSym = openSym === t.dataset.s ? null : t.dataset.s; rerender(); });
+  $("#main").querySelectorAll(".chip[data-v]").forEach(c => c.onclick = e => { e.stopPropagation(); location.hash = encodeURIComponent(c.dataset.v); });
+}
+
+function scanView(s, extra) {
+  const cols = [...extra.map(k => [k, LABEL[k] || k, 1, /ret|alpha|gap|yoy|insider|deal/.test(k) ? 1 : 0]), ...COLS];
+  const render = () => {
+    $("#main").innerHTML = `${warnBox()}<h2>${esc(s.scan)}<span class="badge ${esc(s.fidelity)}">${s.fidelity === "published" ? "SOIC thresholds" : s.fidelity === "partial" ? "SOIC indicators, our thresholds" : "our reconstruction"}</span></h2>
+      <div class="meta">${esc(s.rule)} · ${s.rows.length} stocks · week ending ${W.date}</div>` + table(s.rows, cols, s.scan);
+    wire(render);
+  };
+  render();
+}
+
+function newView() {
+  const cols = [...NEWCOLS.map(([k, l]) => [k, l, 0, "b"]), ["eps_yoy","EPS YoY %",0,1], ["sales_yoy","Sales YoY %",0,1], ["eps_ttm_g","TTM EPS gr %",0,1],
+    ["off_high","Off 52wH %",1], ["rs","RS",0], ["inst_d4q","ΔInst 4Q pp",1,1], ["NEW_score","Score /6",0]];
+  const render = () => {
+    $("#main").innerHTML = `${warnBox()}<h2>7-NEW scan</h2><div class="meta">Stocks meeting ≥4 of N1–N6. N7 (market) is the header pill. Catalyst (N3) and fund quality (N6) need a manual check. ${W.nw.length} stocks.</div>` + table(W.nw, cols, "7-NEW");
+    wire(render);
+  };
+  render();
+}
+
+function detail(sym) {
+  const r = W.feat[sym]; if (!r) return "No feature data.";
+  const pick = [["Price","close",1],["1D %","ret_1d",1,1],["1W %","ret_1w",1,1],["1M %","ret_1m",1,1],["3M %","ret_3m",1,1],["6M %","ret_6m",1,1],["1Y %","ret_1y",1,1],
+    ["RS rating","rs",0],["Off 52w high %","off_high",1],["RSI 14","rsi14",1],["ADX 14","adx14",1],["50-DMA","sma50",1],["200-DMA","sma200",1],["Turnover Cr/day","turnover_cr",2],
+    ["MCap Cr","mcap_cr",0],["P/E","pe",1],["PEG","peg",2],["ROCE %","roce",1],["Quarter","q_label"],["Sales YoY %","sales_yoy",1,1],["PAT YoY %","np_yoy",1,1],
+    ["EPS YoY %","eps_yoy",1,1],["TTM EPS growth %","eps_ttm_g",1,1],["3y EPS CAGR %","eps_cagr3",1],["OPM Q %","opm_q",1],["OPM same Q LY %","opm_q_ly",1],
+    ["Debt Cr","debt",0],["Debt prev Cr","debt_prev",0],["CWIP/FA %","cwip_ratio",1],["Promoter %","promoter",1],["FII+DII %","inst",1],["ΔInst 1Q pp","inst_d1q",2,1],
+    ["ΔInst 4Q pp","inst_d4q",2,1],["Δshares 4Q %","share_chg_4q",1,1],["Up/down vol","ud_vol",2],["NEW score","NEW_score",0]];
+  const g = pick.map(([l, k, d, sg]) => `<div><span>${l}</span><b class="${cls(r[k], sg)}">${d === undefined ? esc(r[k] ?? "–") : f(r[k], d, sg)}</b></div>`).join("");
+  const sc = (W.member[sym] || []).map(n => `<span class="chip" data-v="${esc(n)}">${esc(n)}</span>`).join("") || "none";
+  return `<div class="inscans"><b>${esc(sym)} appears in:</b>${sc}</div><div class="grid">${g}</div>`;
+}
+
+function stock(sym) {
+  sym = sym.toUpperCase();
+  $("#main").innerHTML = `<h2>${esc(sym)}</h2><div class="meta">${esc((W.feat[sym] || {}).name || "Not in this week's universe")} · ${esc((W.feat[sym] || {}).industry || "")}</div><div class="card">${detail(sym)}</div>`;
+  wire(() => stock(sym));
+}
+
+function market() {
+  const m = W.mk;
+  const c = [["Status", m.status], ["Nifty 500", f(m.n500, 0)], ["50-DMA", f(m.n500_dma50, 0)], ["200-DMA", f(m.n500_dma200, 0)],
+    ["Distribution days (25)", f(m.dist_days, 0)], ["Stocks > 50-DMA", f(m.pct_above_50, 0) + "%"], ["Stocks > 200-DMA", f(m.pct_above_200, 0) + "%"],
+    ["52w highs (week)", f(m.new_highs_wk, 0)], ["At 52w lows", f(m.new_lows_wk, 0)], ["Weekly adv/dec", m.adv_dec_wk]];
+  const cols = [["stocks","Stocks",0],["trend_score","Trend score",0],["ret_1m","1M %",1,1],["ret_3m","3M %",1,1],["ret_6m","6M %",1,1],["ret_1y","1Y %",1,1],["breadth_50dma","% > 50-DMA",0],["median_q_profit_yoy","Median PAT YoY %",0,1]];
+  if (!sortK || !cols.some(x => x[0] === sortK)) { sortK = "trend_score"; sortD = -1; }
+  const render = () => {
+    const th = `<tr><th class="l">Industry</th>${cols.map(x => `<th data-k="${x[0]}">${x[1]}${sortK === x[0] ? (sortD < 0 ? " ▾" : " ▴") : ""}</th>`).join("")}</tr>`;
+    const body = sorted(W.inds).map(r => `<tr><td class="l">${esc(r._id)}</td>${cols.map(x => `<td class="${cls(r[x[0]], x[3])}">${f(r[x[0]], x[2], x[3])}</td>`).join("")}</tr>`).join("");
+    $("#main").innerHTML = `${warnBox()}<h2>Market & industries</h2><div class="meta">Week ending ${W.date}. Industry returns are equal-weighted.</div>
+      <div class="cards">${c.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v${k === "Status" ? " t" : ""}">${esc(v ?? "–")}</div></div>`).join("")}</div>
+      <div class="tw"><table><thead>${th}</thead><tbody>${body}</tbody></table></div>`;
+    $("#main").querySelectorAll("th[data-k]").forEach(t => t.onclick = () => { const k = t.dataset.k; sortD = sortK === k ? -sortD : -1; sortK = k; render(); });
+  };
+  render();
+}
+
+$("#q").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.value.trim()) location.hash = encodeURIComponent("stock:" + e.target.value.trim().toUpperCase()); });
+window.addEventListener("hashchange", () => W.date && route());
+
+(async () => {
+  try {
+    const list = await dates();
+    if (!list.length) { $("#main").innerHTML = '<div id="msg">No scan results yet. The first run is still going; check back after it finishes.</div>'; return; }
+    $("#wk").innerHTML = list.map(d => `<option>${d}</option>`).join("");
+    $("#wk").onchange = () => loadWeek($("#wk").value, list);
+    await loadWeek(list[0], list);
+  } catch (e) { $("#main").innerHTML = `<div id="msg">Could not load results: ${esc(e.message)}</div>`; }
+})();
+</script>
+</body>
+</html>

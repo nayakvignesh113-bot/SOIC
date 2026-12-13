@@ -191,6 +191,8 @@ def main() -> None:
     fresh = {k: sorted(set(v) - set(prev["scans"].get(k, []))) for k, v in cur.items()}
     first_run = not prev["scans"]
 
+    mkt["warnings"] = " | ".join(ds.WARNINGS)
+
     # ---------------- excel
     cols_common = ["name", "industry", "close", "rs", "ret_1w", "ret_3m", "alpha_3m", "off_high", "mcap_cr", "pe",
                    "sales_yoy", "np_yoy", "eps_yoy", "roce", "inst_d1q", "NEW_score", "url"]
@@ -218,7 +220,10 @@ def main() -> None:
         F.to_excel(w, sheet_name="All features")
 
     # ---------------- markdown / issue
-    L = [f"# Stock scans — week ending {today.isoformat()}", ""]
+    repo = os.environ.get("GITHUB_REPOSITORY", "nayakvignesh113-bot/SOIC")
+    owner, name = repo.split("/")
+    L = [f"# Stock scans — week ending {today.isoformat()}", "",
+         f"**Browse every scan:** https://{owner}.github.io/{name}/", ""]
     if ds.WARNINGS:
         L += ["> **⚠ DATA WARNINGS**", *[f"> - {x}" for x in ds.WARNINGS], ""]
     L += ["## Market", "",
