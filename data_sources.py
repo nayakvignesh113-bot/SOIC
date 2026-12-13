@@ -115,7 +115,7 @@ def parse_table(soup: BeautifulSoup, section_id: str, inner_id: str | None = Non
     tbl = sec.find("table")
     if tbl is None or tbl.find("thead") is None or tbl.find("tbody") is None:
         return None
-    cols = [th.get_text(strip=True) for th in tbl.find("thead").find_all("th")][1:]
+    cols = [clean_label(th.get_text(" ", strip=True)) for th in tbl.find("thead").find_all("th")][1:]
     rows = {}
     for tr in tbl.find("tbody").find_all("tr"):
         tds = tr.find_all("td")
@@ -150,9 +150,13 @@ def parse_screener(html: str, url: str) -> dict | None:
     }
 
 
+def clean_label(label: str) -> str:
+    return re.sub(r"\s*\(S\)\s*$", "", re.sub(r"\s+", " ", label or "")).strip()
+
+
 def quarter_end(label: str) -> dt.date | None:
     try:
-        d = dt.datetime.strptime(label.strip(), "%b %Y").date()
+        d = dt.datetime.strptime(clean_label(label), "%b %Y").date()
     except ValueError:
         return None
     nxt = (d.replace(day=28) + dt.timedelta(days=4)).replace(day=1)

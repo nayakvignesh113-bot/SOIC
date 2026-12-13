@@ -76,7 +76,7 @@ const COLS = [ // [key, label, decimals, signed]
   ["roce","ROCE %",1], ["inst_d1q","ΔInst 1Q pp",1,1], ["NEW_score","NEW /6",0]];
 const LABEL = {gap_pct:"Gap %",ret_1d:"1D %",turnover_cr:"Turnover Cr",cwip_ratio:"CWIP/FA %",eps_yoy:"EPS YoY %",
   alpha_3m:"α 3M pp",alpha_1y:"α 1Y pp",ind_alpha_3m:"vs Ind 3M pp",ind_alpha_1y:"vs Ind 1Y pp",deal_pct_mcap:"Deal % MCap",
-  insider_net_cr:"Insider net Cr",next_result_days:"Results in (days)",result_gap:"Result gap %",opm_q:"OPM Q %"};
+  insider_net_cr:"Insider net Cr",next_result_days:"Results in (days)",result_gap:"Result gap %",opm_q:"OPM Q %",roe:"ROE %",np_q:"PAT Q Cr",peg:"PEG",fa_growth:"Net block gr %",inst_d4q:"ΔInst 4Q pp",div_payout:"Div payout %"};
 const NEWCOLS = [["N1","N1 EPS power"],["N2","N2 Run-rate"],["N3","N3 Highs"],["N4","N4 Supply"],["N5","N5 Leader"],["N6","N6 Inst."]];
 let W = {}, PREV = null, view = null, sortK = null, sortD = -1, openSym = null;
 
@@ -207,7 +207,7 @@ function wire(rerender) {
 function scanView(s, extra) {
   const cols = [...extra.map(k => [k, LABEL[k] || k, 1, /ret|alpha|gap|yoy|insider|deal/.test(k) ? 1 : 0]), ...COLS];
   const render = () => {
-    $("#main").innerHTML = `${warnBox()}<h2>${esc(s.scan)}<span class="badge ${esc(s.fidelity)}">${s.fidelity === "published" ? "SOIC thresholds" : s.fidelity === "partial" ? "SOIC indicators, our thresholds" : "our reconstruction"}</span></h2>
+    $("#main").innerHTML = `${warnBox()}<h2>${esc(s.scan)}<span class="badge ${esc(s.fidelity)}">${s.fidelity === "published" ? (s.category && s.category.startsWith("Ishmohit") ? "exact Screener query" : "SOIC thresholds") : s.fidelity === "partial" ? (s.category && s.category.startsWith("Ishmohit") ? "one input approximated" : "SOIC indicators, our thresholds") : "our reconstruction"}</span></h2>
       <div class="meta">${esc(s.rule)} · ${s.rows.length} stocks · week ending ${W.date}</div>` + table(s.rows, cols, s.scan);
     wire(render);
   };

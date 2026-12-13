@@ -237,6 +237,55 @@ def _(F): return F.next_result_days.between(0, 14)
 def _(F): return (F.result_gap >= 3) & (F.close >= F.result_gap_open)
 
 
+# ---------------------------------------------------------------- Ishmohit's own Screener.in screens
+# Rules copied from his public screens; "partial" = one input is approximated (noted in the rule text).
+ISH = "Ishmohit · Screener"
+
+
+@scan(ISH, "SOIC – Improving OPMs", "partial",
+      "Latest-quarter OPM > last FY OPM, last-year ROCE > 3y avg ROCE, ROE > 15%, MCap > ₹1,000 Cr (pledge = 0% not checked: not in data)", "roe")
+def _(F): return (F.opm_q > F.opm_fy) & (F.roce_prev > F.roce_avg3) & (F.roe > 15) & (F.mcap_cr > 1000)
+
+
+@scan(ISH, "Current Quarterly Growth Rates (Canslim/Trishul)", "published",
+      "Q sales YoY > 15%, Q profit YoY > 20%, ROCE > 15%, MCap > ₹1,000 Cr, P/E < 30, latest-quarter OPM > last FY OPM", "np_yoy")
+def _(F): return ((F.sales_yoy > 15) & (F.np_yoy > 20) & (F.roce > 15) & (F.mcap_cr > 1000) & (F.pe < 30)
+                  & (F.opm_q > F.opm_fy))
+
+
+@scan(ISH, "Tod Fod Growth", "published",
+      "Latest-quarter PAT > ₹50 Cr (Screener reads his '> 50%' as ₹50 Cr), TTM sales growth > 20%, within 15% of 52w high, D/E < 0.7", "np_q")
+def _(F): return (F.np_q > 50) & (F.sales_ttm_g > 20) & (F.off_high < 15) & (F.de < 0.7)
+
+
+@scan(ISH, "Variant Perception (PEG < 2)", "partial",
+      "TTM profit & sales growth > 15%, debt < last year, ROCE > last year, latest-quarter OPM > 5y avg OPM, promoter > 50%, PEG < 2 (PEG = P/E ÷ 3y EPS CAGR)", "peg")
+def _(F): return ((F.np_ttm_g > 15) & (F.sales_ttm_g > 15) & (F.debt < F.debt_py) & (F.roce > F.roce_prev)
+                  & (F.opm_q > F.opm_5y_avg) & (F.promoter > 50) & (F.peg < 2))
+
+
+@scan(ISH, "CAPEX Screen 1", "published", "Capital work in progress > net block", "cwip_ratio")
+def _(F): return F.cwip_gt_nb
+
+
+@scan(ISH, "50% Growth in Gross Block", "partial",
+      "Net block (proxy for gross block) > 1.5× last year, MCap > ₹1,000 Cr, ROCE > 15%", "fa_growth")
+def _(F): return (F.fa_growth > 50) & (F.mcap_cr > 1000) & (F.roce > 15)
+
+
+@scan(ISH, "FII+DII Lapping Up (1 year)", "published", "FII stake up > 3pp and DII stake up > 3pp over 4 quarters (since listing if newer)", "inst_d4q")
+def _(F): return (F.fii_d4q > 3) & (F.dii_d4q > 3)
+
+
+@scan(ISH, "Companies Giving Out Profits", "published",
+      "Bonus/split-adjusted share count (net profit ÷ EPS) below 10 years ago, dividend payout > 20%", "div_payout")
+def _(F): return F.shares_shrunk_10y & (F.div_payout > 20)
+
+
+@scan(ISH, "Daily Price Movers", "published", "1-day return > 3%, MCap > ₹500 Cr, 1-week avg volume > 49,999, price > ₹50", "ret_1d")
+def _(F): return (F.ret_1d > 3) & (F.mcap_cr > 500) & (F.vol5 > 49999) & (F.close > 50)
+
+
 # ---------------------------------------------------------------- 7-NEW composite (your post)
 NEW_CFG = {"n1_eps": 25, "n1_sales": 20, "n2_ttm": 20, "n3_near": 5, "n3_days": 10,
            "n4_shares": 2, "n4_ud": 1.2, "n5_rs": 80, "n6_4q": 1.0}

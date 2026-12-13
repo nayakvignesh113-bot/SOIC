@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 
 import indicators as ind
-from data_sources import expected_quarter, quarter_end
+from data_sources import clean_label, expected_quarter, quarter_end
 
 
 def _row(tbl: dict | None, *names: str) -> np.ndarray | None:
@@ -104,6 +104,9 @@ def price_features(d: pd.DataFrame, bench: pd.DataFrame) -> dict:
 
 
 def fund_features(rec: dict, close: float, today: dt.date) -> dict:
+    for k in ("q", "pl", "bs", "ratios", "shp"):
+        if rec.get(k):
+            rec[k]["cols"] = [clean_label(c_) for c_ in rec[k]["cols"]]
     q, pl, bs, ra, shp = rec.get("q"), rec.get("pl"), rec.get("bs"), rec.get("ratios"), rec.get("shp")
     sales, opm = _row(q, "Sales", "Revenue"), _row(q, "OPM", "Financing Margin")
     np_, eps = _row(q, "Net Profit"), _row(q, "EPS")
@@ -133,7 +136,7 @@ def fund_features(rec: dict, close: float, today: dt.date) -> dict:
     # annual
     a_eps, a_opm = _row(pl, "EPS"), _row(pl, "OPM", "Financing Margin")
     cols = pl["cols"] if pl else []
-    fy_idx = [i for i, c_ in enumerate(cols) if c_.upper() != "TTM"]
+    fy_idx = [i for i, c_ in enumerate(cols) if not c_.upper().startswith("TTM")]
     if a_eps is not None and len(fy_idx) >= 4:
         e_now, e_3 = a_eps[fy_idx[-1]], a_eps[fy_idx[-4]]
         f["eps_cagr3"] = ((e_now / e_3) ** (1 / 3) - 1) * 100 if e_now > 0 and e_3 > 0 else np.nan
@@ -173,4 +176,45 @@ def fund_features(rec: dict, close: float, today: dt.date) -> dict:
     f["inst_d4q"] = _at(inst, -1) - _at(inst, -5)
     f["promoter"] = _at(prom, -1)
     f["holders_chg_4q"] = _g(_at(holders, -1), _at(holders, -5))
+    # ---- fields for Ishmohit's Screener screens ----
+    top = rec.get("top", {}) or {}
+    eqc0, res0 = _row(bs, "Equity Capital"), _row(bs, "Reserves")
+    nw0 = (_at(eqc0, -1) + _at(res0, -1)) if eqc0 is not None and res0 is not None else np.nan
+    f["roe"] = float(top["ROE"]) if top.get("ROE") is not None else (
+        f["np_ttm"] / nw0 * 100 if np.isfinite(nw0) and nw0 > 0 and np.isfinite(f["np_ttm"]) else np.nan)
+    f["np_q"] = _at(np_, -1)
+    a_opm_all = a_opm
+    ttm_i = [i for i, c_ in enumerate(cols) if c_.upper().startswith("TTM")]
+    f["opm_ttm"] = a_opm_all[ttm_i[0]] if a_opm_all is not None and ttm_i else f["opm_fy"]
+    fy_opm = [a_opm_all[i] for i in fy_idx] if a_opm_all is not None else []
+    f["opm_5y_avg"] = float(np.nanmean(fy_opm[-5:])) if len(fy_opm) >= 3 else np.nan
+    if roce is not None and np.isfinite(roce[-3:]).sum() >= 3:
+        f["roce_avg3"] = float(np.nanmean(roce[-3:]))
+    else:
+        f["roce_avg3"] = np.nan
+    bcols = bs["cols"] if bs else []
+    mar = [i for i, c_ in enumerate(bcols) if c_.startswith("Mar")]
+    eqc, res = _row(bs, "Equity Capital"), _row(bs, "Reserves")
+    if borr is not None and eqc is not None and res is not None:
+        nw = eqc[-1] + res[-1]
+        f["de"] = borr[-1] / nw if nw > 0 else np.nan
+        f["debt_py"] = borr[mar[-2]] if len(mar) >= 2 else np.nan
+    else:
+        f["de"] = f["debt_py"] = np.nan
+    a_np = _row(pl, "Net Profit")
+    f["shares_shrunk_10y"] = False
+    if a_np is not None and a_eps is not None and len(fy_idx) >= 11:
+        i_now, i_10 = fy_idx[-1], fy_idx[-11]
+        if a_eps[i_now] > 0 and a_eps[i_10] > 0 and a_np[i_now] > 0 and a_np[i_10] > 0:
+            f["shares_shrunk_10y"] = bool(a_np[i_now] / a_eps[i_now] < a_np[i_10] / a_eps[i_10] * 0.995)
+    fa_m = [fa[i] for i in mar] if fa is not None else []
+    f["fa_growth"] = _g(fa_m[-1], fa_m[-2]) if len(fa_m) >= 2 else np.nan
+    f["cwip_gt_nb"] = bool(cwip is not None and fa is not None and _at(cwip, -1) > _at(fa, -1))
+    pay = _row(pl, "Dividend Payout")
+    f["div_payout"] = pay[fy_idx[-1]] if pay is not None and fy_idx else np.nan
+    def d1y(a):  # change over 4 quarters, or since the first available quarter for recent listings
+        if a is None or len(a) < 2:
+            return np.nan
+        return float(a[-1] - (a[-5] if len(a) >= 5 else a[0]))
+    f["fii_d4q"], f["dii_d4q"] = d1y(fii), d1y(dii)
     return f
