@@ -1,1 +1,39 @@
-# SOIC
+# Weekly NSE stock scans (SOIC StockScans equivalent + 7-NEW scan)
+
+Runs every **Saturday 08:00 IST** on GitHub Actions (free), scans every NSE-listed stock, and posts the
+result as a GitHub issue, which GitHub emails to you. Reports are kept in `reports/`, one `.md` and one `.xlsx`
+per week.
+
+## What it runs
+- **41 scans mirroring stockscans.in/scans** in five groups: Technical 20, Fundamental 8, Holdings 5, Relative Performance 4, Results Tracker 4.
+  The `fidelity` column in the Summary sheet marks how close each rule is to SOIC's:
+  - `published`: SOIC's published thresholds (15 scans)
+  - `partial`: SOIC's named indicators, with our thresholds (10)
+  - `ours`: SOIC gives only a one-line description, so the rule is our own reading (16)
+- **Market dashboard**: Nifty 500 vs 50/200-DMA, distribution days, breadth, new highs vs lows, and an industry trend table (equal-weight returns, % above 50-DMA, median profit growth).
+- **7-NEW composite**: N1–N6 scored per stock, with N7 (market) as the gate.
+- **Week-over-week**: 🆕 marks stocks that entered a scan this week.
+
+## Data
+| What | Source | Notes |
+|---|---|---|
+| Universe | NSE `EQUITY_L.csv` | Cached copy used if the download fails |
+| Prices, 10y daily | Yahoo Finance (`yfinance`) | |
+| Fundamentals, shareholding, industry | Screener.in public company pages | Cached in `data/fund/`. A page is re-fetched only when it is 28 days old, or weekly during results season until the new quarter appears |
+| Bulk/block deals, insider trades, results calendar | NSE website APIs | Best effort. If NSE blocks the runner, those 5 scans come back empty and the report shows a warning |
+
+Any source failure or page-layout change shows as **⚠ DATA WARNINGS** at the top of the report.
+
+## Setup (one time, ~5 min)
+1. Create a new GitHub repo, e.g. `stock-scans`. A private repo is fine: one run uses roughly 20–40 minutes of Actions time, inside the free 2,000 min/month.
+2. Upload all files in this folder, keeping `.github/workflows/weekly-scan.yml` at that path.
+3. Go to repo → **Settings → Actions → General → Workflow permissions** and select **Read and write**.
+4. Go to **Actions → Weekly stock scans → Run workflow** to do the first run now.
+   - The first run builds the Screener cache: about 1,600 pages at 2.5 s each, so roughly 70–90 min.
+   - Later runs only fetch what changed.
+5. Make sure GitHub notifications for the repo are on (**Watch → All activity**) so each week's issue reaches your email.
+
+## Tuning
+- Scan thresholds: `scans.py`. Each scan is one short function.
+- 7-NEW thresholds: `NEW_CFG` in `scans.py`.
+- Liquidity floor and timing: `CFG` in `run.py`.
