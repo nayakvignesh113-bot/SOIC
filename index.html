@@ -40,6 +40,7 @@ tbody tr:hover{background:#f7f9ff}
 .pos{color:var(--up)}.neg{color:var(--dn)}
 .sym{font-weight:600}.nm{color:var(--mute);font-size:12px;max-width:220px;overflow:hidden;text-overflow:ellipsis}
 .nw{color:var(--up);font-size:11px;font-weight:700;margin-left:4px}
+a.ind{color:var(--ink);text-decoration:none;cursor:pointer;border-bottom:1px dotted #9aa3b0}a.ind:hover{color:var(--acc);border-bottom-color:var(--acc)}
 .lnk a{margin-left:6px;font-size:12px;color:var(--acc);text-decoration:none}
 tr.det td{background:#fbfcfe;text-align:left;white-space:normal;cursor:default}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 18px;font-size:12.5px}
@@ -158,6 +159,7 @@ function route() {
   $("#nav").querySelectorAll("a").forEach(a => a.classList.toggle("on", a.dataset.v === v));
   if (v === "market") return market();
   if (v.startsWith("stock:")) return stock(v.slice(6));
+  if (v.startsWith("industry:")) { sortK = "rs"; sortD = -1; return industryView(v.slice(9)); }
   if (v === "7-NEW") { sortK = "NEW_score"; sortD = -1; return newView(); }
   const s = W.scans.find(x => x.scan === v);
   if (!s) return market();
@@ -189,7 +191,7 @@ function table(rows, cols, scan, extraHtml) {
       if (c[3] === "b") return `<td>${truthy(v) ? '<span class="tick">✓</span>' : '<span class="dot">·</span>'}</td>`;
       return `<td class="${cls(v, c[3])}">${f(v, c[2] ?? 1, c[3])}</td>`;
     }).join("");
-    const row = `<tr data-s="${esc(r._id)}">${stockCell(r._id, scan)}<td class="l">${esc(F.industry || "")}</td>${tds}</tr>`;
+    const row = `<tr data-s="${esc(r._id)}">${stockCell(r._id, scan)}<td class="l">${F.industry ? `<a class="ind" data-ind="${esc(F.industry)}">${esc(F.industry)}</a>` : ""}</td>${tds}</tr>`;
     return row + (openSym === r._id ? `<tr class="det"><td colspan="${cols.length + 2}">${detail(r._id)}</td></tr>` : "");
   }).join("");
   return `${extraHtml || ""}<div class="tw"><table><thead>${th}</thead><tbody>${body || `<tr><td class="l" colspan="${cols.length + 2}">No stocks matched this week.</td></tr>`}</tbody></table></div>`;
@@ -198,6 +200,7 @@ function table(rows, cols, scan, extraHtml) {
 function wire(rerender) {
   $("#main").querySelectorAll("th[data-k]").forEach(t => t.onclick = () => { const k = t.dataset.k; sortD = sortK === k ? -sortD : -1; sortK = k; rerender(); });
   $("#main").querySelectorAll("tbody tr[data-s]").forEach(t => t.onclick = () => { openSym = openSym === t.dataset.s ? null : t.dataset.s; rerender(); });
+  $("#main").querySelectorAll("a.ind[data-ind]").forEach(a => a.onclick = e => { e.stopPropagation(); location.hash = encodeURIComponent("industry:" + a.dataset.ind); });
   $("#main").querySelectorAll(".chip[data-v]").forEach(c => c.onclick = e => { e.stopPropagation(); location.hash = encodeURIComponent(c.dataset.v); });
 }
 
@@ -249,11 +252,29 @@ function market() {
   if (!sortK || !cols.some(x => x[0] === sortK)) { sortK = "trend_score"; sortD = -1; }
   const render = () => {
     const th = `<tr><th class="l">Industry</th>${cols.map(x => `<th data-k="${x[0]}">${x[1]}${sortK === x[0] ? (sortD < 0 ? " ▾" : " ▴") : ""}</th>`).join("")}</tr>`;
-    const body = sorted(W.inds).map(r => `<tr><td class="l">${esc(r._id)}</td>${cols.map(x => `<td class="${cls(r[x[0]], x[3])}">${f(r[x[0]], x[2], x[3])}</td>`).join("")}</tr>`).join("");
+    const body = sorted(W.inds).map(r => `<tr data-ind="${esc(r._id)}"><td class="l"><a class="ind">${esc(r._id)}</a></td>${cols.map(x => `<td class="${cls(r[x[0]], x[3])}">${f(r[x[0]], x[2], x[3])}</td>`).join("")}</tr>`).join("");
     $("#main").innerHTML = `${warnBox()}<h2>Market & industries</h2><div class="meta">Week ending ${W.date}. Industry returns are equal-weighted.</div>
       <div class="cards">${c.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v${k === "Status" ? " t" : ""}">${esc(v ?? "–")}</div></div>`).join("")}</div>
       <div class="tw"><table><thead>${th}</thead><tbody>${body}</tbody></table></div>`;
     $("#main").querySelectorAll("th[data-k]").forEach(t => t.onclick = () => { const k = t.dataset.k; sortD = sortK === k ? -sortD : -1; sortK = k; render(); });
+    $("#main").querySelectorAll("tbody tr[data-ind]").forEach(t => t.onclick = () => { location.hash = encodeURIComponent("industry:" + t.dataset.ind); });
+  };
+  render();
+}
+
+function industryView(name) {
+  const rows = Object.values(W.feat).filter(r => r.industry === name).map(r => ({...r, scan_count: (W.member[r._id] || []).length}));
+  const ind = W.inds.find(r => r._id === name) || {};
+  const cols = [["close","Price",1],["ret_1w","1W %",1,1],["ret_1m","1M %",1,1],["ret_3m","3M %",1,1],["ret_1y","1Y %",1,1],["rs","RS",0],
+    ["off_high","Off 52wH %",1],["mcap_cr","MCap Cr",0],["pe","P/E",1],["sales_yoy","Sales YoY %",0,1],["np_yoy","PAT YoY %",0,1],["roce","ROCE %",1],
+    ["NEW_score","NEW /6",0],["scan_count","In scans",0]];
+  const cards = [["Stocks", f(ind.stocks ?? rows.length, 0)], ["Trend score", f(ind.trend_score, 0)], ["1M", f(ind.ret_1m, 1, 1) + "%"], ["3M", f(ind.ret_3m, 1, 1) + "%"],
+    ["6M", f(ind.ret_6m, 1, 1) + "%"], ["1Y", f(ind.ret_1y, 1, 1) + "%"], ["% > 50-DMA", f(ind.breadth_50dma, 0) + "%"], ["Median PAT YoY", f(ind.median_q_profit_yoy, 0, 1) + "%"]];
+  const render = () => {
+    $("#main").innerHTML = `<div class="meta"><a href="#market" class="ind">← Market & industries</a></div><h2>${esc(name)}</h2>
+      <div class="meta">${rows.length} stocks with price data · week ending ${W.date} · click a row for full numbers and the scans it is in</div>
+      <div class="cards">${cards.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${esc(v)}</div></div>`).join("")}</div>` + table(rows, cols, null);
+    wire(render);
   };
   render();
 }
