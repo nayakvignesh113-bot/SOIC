@@ -255,6 +255,19 @@ class NSE:
         except requests.RequestException as e:
             warn(f"NSE website unreachable ({e}); deals / insider / result-calendar scans skipped.")
 
+    def get_json(self, path: str, params: dict) -> list:
+        """Like get() but raises instead of warning, so callers can try another source."""
+        if not self.ok:
+            raise RuntimeError("NSE session not established")
+        r = self.s.get("https://www.nseindia.com" + path, params=params,
+                       headers={**UA, "Referer": "https://www.nseindia.com/report-detail/display-bulk-and-block-deals",
+                                "Accept": "application/json, text/plain, */*"}, timeout=30)
+        r.raise_for_status()
+        if not r.text.strip():
+            raise ValueError("empty response")
+        j = r.json()
+        return j.get("data", j) if isinstance(j, dict) else j
+
     def get(self, path: str, params: dict) -> list:
         if not self.ok:
             return []
@@ -276,15 +289,58 @@ def _f(x) -> float:
         return np.nan
 
 
+def _deal_rows(js: list, kind: str) -> list[dict]:
+    return [{"symbol": r.get("BD_SYMBOL"), "side": str(r.get("BD_BUY_SELL", "")).upper(),
+             "qty": _f(r.get("BD_QTY_TRD")), "price": _f(r.get("BD_TP_WATP")),
+             "client": r.get("BD_CLIENT_NAME"), "date": r.get("BD_DT_DATE"), "kind": kind} for r in js]
+
+
+def _archive_deals(kind: str) -> list[dict]:
+    """NSE archive CSV (latest trading day only; plain file, not behind the API's bot check)."""
+    r = requests.get(f"https://nsearchives.nseindia.com/content/equities/{kind}.csv", headers=UA, timeout=30)
+    r.raise_for_status()
+    d = pd.read_csv(io.StringIO(r.text))
+    d.columns = [c.strip().lower() for c in d.columns]
+    col = lambda *keys: next((c for c in d.columns if all(k in c for k in keys)), None)
+    cs, cb, cq, cp, cc, cd = col("symbol"), col("buy"), col("quantity"), col("price"), col("client"), col("date")
+    if not (cs and cb and cq and cp):
+        raise ValueError(f"unexpected columns {list(d.columns)}")
+    return [{"symbol": str(x[cs]).strip(), "side": str(x[cb]).strip().upper(), "qty": _f(x[cq]), "price": _f(x[cp]),
+             "client": x[cc] if cc else "", "date": str(x[cd]).strip() if cd else "", "kind": kind} for _, x in d.iterrows()]
+
+
 def nse_deals(nse: NSE, frm: dt.date, to: dt.date) -> pd.DataFrame:
-    rows = []
+    """Bulk + block deals for frm..to. Tries NSE's historical API (old and new paths); if both fail, falls back to
+    the daily archive CSVs, kept in data/deals.csv so daily runs build up the 7-day window themselves."""
     p = {"from": frm.strftime("%d-%m-%Y"), "to": to.strftime("%d-%m-%Y")}
-    for kind in ("bulk-deals", "block-deals"):
-        for r in nse.get(f"/api/historical/{kind}", p):
-            rows.append({"symbol": r.get("BD_SYMBOL"), "side": str(r.get("BD_BUY_SELL", "")).upper(),
-                         "qty": _f(r.get("BD_QTY_TRD")), "price": _f(r.get("BD_TP_WATP")),
-                         "client": r.get("BD_CLIENT_NAME"), "date": r.get("BD_DT_DATE"), "kind": kind[:-6]})
-    return pd.DataFrame(rows)
+    rows: list[dict] = []
+    for kind in ("bulk", "block"):
+        got, errs = None, []
+        for path, params in ((f"/api/historical/{kind}-deals", p),
+                             ("/api/historicalOR/bulk-block-short-deals", {**p, "optionType": f"{kind}_deals"})):
+            try:
+                got = _deal_rows(nse.get_json(path, params), kind)
+                break
+            except Exception as e:  # noqa: BLE001
+                errs.append(f"{path}: {e}")
+        if got is None:
+            try:
+                got = _archive_deals(kind)
+            except Exception as e:  # noqa: BLE001
+                warn(f"NSE {kind} deals unavailable (API: {' / '.join(errs)}; archive: {e}).")
+                got = []
+        rows += got
+    new = pd.DataFrame(rows, columns=["symbol", "side", "qty", "price", "client", "date", "kind"])
+    # rolling cache so the archive fallback (one day at a time) still covers the window
+    cache = DATA / "deals.csv"
+    old = pd.read_csv(cache, dtype=str) if cache.exists() else new.iloc[0:0]
+    allr = pd.concat([old, new.astype(str)], ignore_index=True).drop_duplicates()
+    allr["_d"] = pd.to_datetime(allr["date"], dayfirst=True, errors="coerce", format="mixed")
+    allr = allr[allr["_d"].isna() | (allr["_d"].dt.date >= frm - dt.timedelta(days=14))]
+    allr.drop(columns="_d").to_csv(cache, index=False)
+    out = allr[allr["_d"].notna() & (allr["_d"].dt.date >= frm) & (allr["_d"].dt.date <= to)].drop(columns="_d").copy()
+    out["qty"], out["price"] = out.qty.map(_f), out.price.map(_f)
+    return out
 
 
 def nse_insider(nse: NSE, frm: dt.date, to: dt.date) -> pd.DataFrame:
