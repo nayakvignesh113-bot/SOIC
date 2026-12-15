@@ -1,8 +1,8 @@
-# Weekly NSE stock scans (SOIC StockScans equivalent + 7-NEW scan)
+# Daily NSE stock scans (SOIC StockScans equivalent + 7-NEW scan)
 
-Runs every **Saturday 08:00 IST** on GitHub Actions (free), scans every NSE-listed stock, and posts the
+Runs every **weekday (Mon–Fri) at 19:00 IST** on GitHub Actions (free), scans every NSE-listed stock, and posts the
 result as a GitHub issue, which GitHub emails to you. Reports are kept in `reports/`, one `.md` and one `.xlsx`
-per week.
+per day (Excel files older than 30 days are pruned, except Fridays).
 
 ## What it runs
 - **41 scans mirroring stockscans.in/scans** in five groups: Technical 20, Fundamental 8, Holdings 5, Relative Performance 4, Results Tracker 4.
@@ -12,7 +12,7 @@ per week.
   - `ours`: SOIC gives only a one-line description, so the rule is our own reading (16)
 - **Market dashboard**: Nifty 500 vs 50/200-DMA, distribution days, breadth, new highs vs lows, and an industry trend table (equal-weight returns, % above 50-DMA, median profit growth).
 - **7-NEW composite**: N1–N6 scored per stock, with N7 (market) as the gate.
-- **Week-over-week**: 🆕 marks stocks that entered a scan this week.
+- **Day-over-day**: 🆕 marks stocks that entered a scan since the previous scan.
 
 ## Data
 | What | Source | Notes |
@@ -26,12 +26,12 @@ Any source failure or page-layout change shows as **⚠ DATA WARNINGS** at the t
 
 ## Setup (one time, ~5 min)
 1. Create a new GitHub repo, e.g. `stock-scans`. A private repo is fine: one run uses roughly 20–40 minutes of Actions time, inside the free 2,000 min/month.
-2. Upload all files in this folder, keeping `.github/workflows/weekly-scan.yml` at that path.
+2. Upload all files in this folder, keeping `.github/workflows/daily-scan.yml` at that path.
 3. Go to repo → **Settings → Actions → General → Workflow permissions** and select **Read and write**.
-4. Go to **Actions → Weekly stock scans → Run workflow** to do the first run now.
+4. Go to **Actions → Daily stock scans → Run workflow** to do the first run now.
    - The first run builds the Screener cache: about 1,600 pages at 2.5 s each, so roughly 70–90 min.
    - Later runs only fetch what changed.
-5. Make sure GitHub notifications for the repo are on (**Watch → All activity**) so each week's issue reaches your email.
+5. Make sure GitHub notifications for the repo are on (**Watch → All activity**) so each day's issue reaches your email.
 
 ## Tuning
 - Scan thresholds: `scans.py`. Each scan is one short function.

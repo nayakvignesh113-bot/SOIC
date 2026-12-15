@@ -1,4 +1,4 @@
-"""Weekly run: data → features → 41 SOIC-style scans + market dashboard + 7-NEW scan → reports."""
+"""Daily run (Mon–Fri): data → features → 41 SOIC-style scans + market dashboard + 7-NEW scan → reports."""
 from __future__ import annotations
 
 import datetime as dt
@@ -182,7 +182,7 @@ def main() -> None:
         results[sc["name"]] = hit.sort_values(key, ascending=key in ("off_high", "next_result_days"))
     newlist = U[U.NEW_score >= 4].sort_values(["NEW_score", "rs"], ascending=False)
 
-    # week-over-week
+    # change since the previous run
     prev_p = REPORTS / "latest.json"
     prev = json.loads(prev_p.read_text()) if prev_p.exists() else {"scans": {}}
     cur = {k: sorted(v.index) for k, v in results.items()}
@@ -222,15 +222,15 @@ def main() -> None:
     # ---------------- markdown / issue
     repo = os.environ.get("GITHUB_REPOSITORY", "nayakvignesh113-bot/SOIC")
     owner, name = repo.split("/")
-    L = [f"# Stock scans — week ending {today.isoformat()}", "",
+    L = [f"# Stock scans — {today.isoformat()}", "",
          f"**Browse every scan:** https://{owner}.github.io/{name}/", ""]
     if ds.WARNINGS:
         L += ["> **⚠ DATA WARNINGS**", *[f"> - {x}" for x in ds.WARNINGS], ""]
     L += ["## Market", "",
           f"**{mkt['status']}** — Nifty 500 {mkt['n500']:.0f} (50-DMA {mkt['n500_dma50']:.0f}, 200-DMA {mkt['n500_dma200']:.0f}); "
           f"distribution days (25 sessions) {mkt['dist_days']}; above 50-DMA {mkt['pct_above_50']:.0f}% · above 200-DMA "
-          f"{mkt['pct_above_200']:.0f}%; 52w highs this week {mkt['new_highs_wk']} vs at 52w lows {mkt['new_lows_wk']}; "
-          f"weekly adv/dec {mkt['adv_dec_wk']}.", ""]
+          f"{mkt['pct_above_200']:.0f}%; 52w highs in the last 5 sessions {mkt['new_highs_wk']} vs at 52w lows {mkt['new_lows_wk']}; "
+          f"5-day adv/dec {mkt['adv_dec_wk']}.", ""]
     if not mkt["pass"]:
         L += ["New buys are low-odds until the market confirms an uptrend (3 of 4 stocks follow it).", ""]
     L += ["**Leading industries:** " + ", ".join(f"{i} ({r.ret_3m:+.0f}% 3m)" for i, r in inds.head(8).iterrows()),
@@ -246,7 +246,7 @@ def main() -> None:
                  f"{t(r.N4)} {fmtv(r.share_chg_4q)}%/{fmtv(r.ud_vol,2)} | {t(r.N5)} {fmtv(r.rs,0)} | "
                  f"{t(r.N6)} {fmtv(r.inst_d4q)}/{fmtv(r.inst_d1q)}pp |")
     L += ["", "_N3's catalyst half (new product / management / capacity) and N6's quality half (which funds) need a manual check._", ""]
-    L += ["## SOIC-style scans", "", "🆕 = entered this week. Full lists and all metrics: the Excel file in `reports/`.", ""]
+    L += ["## SOIC-style scans", "", "🆕 = new since the previous scan. Full lists and all metrics: the Excel file in `reports/`.", ""]
     cat = None
     for sc in S:
         if sc["cat"] != cat:

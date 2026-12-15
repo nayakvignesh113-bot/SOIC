@@ -1,8 +1,8 @@
-name: Weekly stock scans
+name: Daily stock scans
 
 on:
   schedule:
-    - cron: "30 2 * * 6"     # Saturday 08:00 IST (after Friday's close)
+    - cron: "30 13 * * 1-5"  # Mon–Fri 19:00 IST (after the 15:30 close)
   workflow_dispatch:          # "Run workflow" button for a manual run
 
 permissions:
@@ -10,7 +10,7 @@ permissions:
   issues: write
 
 concurrency:
-  group: weekly-scan
+  group: daily-scan
   cancel-in-progress: false
 
 jobs:
@@ -38,17 +38,21 @@ jobs:
         run: |
           git config user.name "scan-bot"
           git config user.email "scan-bot@users.noreply.github.com"
-          git add reports data || true
+          # keep the repo small: drop dated Excel files older than 30 days, except Fridays (weekly history)
+          for f in reports/20*.xlsx; do d=$(basename "$f" .xlsx)
+            if [ "$(date -d "$d" +%s)" -lt "$(date -d '30 days ago' +%s)" ] && [ "$(date -d "$d" +%u)" != 5 ]; then git rm -q "$f" "reports/$d.md" 2>/dev/null || rm -f "$f" "reports/$d.md"; fi
+          done
+          git add -A reports data || true
           git commit -m "Scan $(date +%F)" || echo "nothing to commit"
           git pull --rebase -X theirs origin main || true
           git push
 
-      - name: Post weekly update as an issue (GitHub emails you)
+      - name: Post daily update as an issue (GitHub emails you)
         if: success()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           D=$(date +%F)
-          gh issue create --title "Stock scans — week ending $D" --body-file issue_body.md \
-            || gh issue create --title "Stock scans — week ending $D" \
+          gh issue create --title "Stock scans — $D" --body-file issue_body.md \
+            || gh issue create --title "Stock scans — $D" \
                  --body "Report: reports/$D.md · Excel: reports/$D.xlsx"

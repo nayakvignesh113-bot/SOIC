@@ -60,7 +60,7 @@ tr.det td{background:#fbfcfe;text-align:left;white-space:normal;cursor:default}
 <body>
 <header>
   <h1>SOIC Stock Scans</h1>
-  <label>Week <select id="wk"></select></label>
+  <label>Date <select id="wk"></select></label>
   <input id="q" placeholder="Find stock (e.g. TATAELXSI)">
   <span id="pill" class="pill"></span><span id="mkt"></span>
 </header>
@@ -194,7 +194,7 @@ function table(rows, cols, scan, extraHtml) {
     const row = `<tr data-s="${esc(r._id)}">${stockCell(r._id, scan)}<td class="l">${F.industry ? `<a class="ind" data-ind="${esc(F.industry)}">${esc(F.industry)}</a>` : ""}</td>${tds}</tr>`;
     return row + (openSym === r._id ? `<tr class="det"><td colspan="${cols.length + 2}">${detail(r._id)}</td></tr>` : "");
   }).join("");
-  return `${extraHtml || ""}<div class="tw"><table><thead>${th}</thead><tbody>${body || `<tr><td class="l" colspan="${cols.length + 2}">No stocks matched this week.</td></tr>`}</tbody></table></div>`;
+  return `${extraHtml || ""}<div class="tw"><table><thead>${th}</thead><tbody>${body || `<tr><td class="l" colspan="${cols.length + 2}">No stocks matched on this date.</td></tr>`}</tbody></table></div>`;
 }
 
 function wire(rerender) {
@@ -208,7 +208,7 @@ function scanView(s, extra) {
   const cols = [...extra.map(k => [k, LABEL[k] || k, 1, /ret|alpha|gap|yoy|insider|deal/.test(k) ? 1 : 0]), ...COLS];
   const render = () => {
     $("#main").innerHTML = `${warnBox()}<h2>${esc(s.scan)}<span class="badge ${esc(s.fidelity)}">${s.fidelity === "published" ? (s.category && s.category.startsWith("Ishmohit") ? "exact Screener query" : "SOIC thresholds") : s.fidelity === "partial" ? (s.category && s.category.startsWith("Ishmohit") ? "one input approximated" : "SOIC indicators, our thresholds") : "our reconstruction"}</span></h2>
-      <div class="meta">${esc(s.rule)} · ${s.rows.length} stocks · week ending ${W.date}</div>` + table(s.rows, cols, s.scan);
+      <div class="meta">${esc(s.rule)} · ${s.rows.length} stocks · ${W.date}</div>` + table(s.rows, cols, s.scan);
     wire(render);
   };
   render();
@@ -239,7 +239,7 @@ function detail(sym) {
 
 function stock(sym) {
   sym = sym.toUpperCase();
-  $("#main").innerHTML = `<h2>${esc(sym)}</h2><div class="meta">${esc((W.feat[sym] || {}).name || "Not in this week's universe")} · ${esc((W.feat[sym] || {}).industry || "")}</div><div class="card">${detail(sym)}</div>`;
+  $("#main").innerHTML = `<h2>${esc(sym)}</h2><div class="meta">${esc((W.feat[sym] || {}).name || "Not in this scan's universe")} · ${esc((W.feat[sym] || {}).industry || "")}</div><div class="card">${detail(sym)}</div>`;
   wire(() => stock(sym));
 }
 
@@ -247,13 +247,13 @@ function market() {
   const m = W.mk;
   const c = [["Status", m.status], ["Nifty 500", f(m.n500, 0)], ["50-DMA", f(m.n500_dma50, 0)], ["200-DMA", f(m.n500_dma200, 0)],
     ["Distribution days (25)", f(m.dist_days, 0)], ["Stocks > 50-DMA", f(m.pct_above_50, 0) + "%"], ["Stocks > 200-DMA", f(m.pct_above_200, 0) + "%"],
-    ["52w highs (week)", f(m.new_highs_wk, 0)], ["At 52w lows", f(m.new_lows_wk, 0)], ["Weekly adv/dec", m.adv_dec_wk]];
+    ["52w highs (5 days)", f(m.new_highs_wk, 0)], ["At 52w lows", f(m.new_lows_wk, 0)], ["5-day adv/dec", m.adv_dec_wk]];
   const cols = [["stocks","Stocks",0],["trend_score","Trend score",0],["ret_1m","1M %",1,1],["ret_3m","3M %",1,1],["ret_6m","6M %",1,1],["ret_1y","1Y %",1,1],["breadth_50dma","% > 50-DMA",0],["median_q_profit_yoy","Median PAT YoY %",0,1]];
   if (!sortK || !cols.some(x => x[0] === sortK)) { sortK = "trend_score"; sortD = -1; }
   const render = () => {
     const th = `<tr><th class="l">Industry</th>${cols.map(x => `<th data-k="${x[0]}">${x[1]}${sortK === x[0] ? (sortD < 0 ? " ▾" : " ▴") : ""}</th>`).join("")}</tr>`;
     const body = sorted(W.inds).map(r => `<tr data-ind="${esc(r._id)}"><td class="l"><a class="ind">${esc(r._id)}</a></td>${cols.map(x => `<td class="${cls(r[x[0]], x[3])}">${f(r[x[0]], x[2], x[3])}</td>`).join("")}</tr>`).join("");
-    $("#main").innerHTML = `${warnBox()}<h2>Market & industries</h2><div class="meta">Week ending ${W.date}. Industry returns are equal-weighted.</div>
+    $("#main").innerHTML = `${warnBox()}<h2>Market & industries</h2><div class="meta">Scan date ${W.date}. Industry returns are equal-weighted.</div>
       <div class="cards">${c.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v${k === "Status" ? " t" : ""}">${esc(v ?? "–")}</div></div>`).join("")}</div>
       <div class="tw"><table><thead>${th}</thead><tbody>${body}</tbody></table></div>`;
     $("#main").querySelectorAll("th[data-k]").forEach(t => t.onclick = () => { const k = t.dataset.k; sortD = sortK === k ? -sortD : -1; sortK = k; render(); });
@@ -272,7 +272,7 @@ function industryView(name) {
     ["6M", f(ind.ret_6m, 1, 1) + "%"], ["1Y", f(ind.ret_1y, 1, 1) + "%"], ["% > 50-DMA", f(ind.breadth_50dma, 0) + "%"], ["Median PAT YoY", f(ind.median_q_profit_yoy, 0, 1) + "%"]];
   const render = () => {
     $("#main").innerHTML = `<div class="meta"><a href="#market" class="ind">← Market & industries</a></div><h2>${esc(name)}</h2>
-      <div class="meta">${rows.length} stocks with price data · week ending ${W.date} · click a row for full numbers and the scans it is in</div>
+      <div class="meta">${rows.length} stocks with price data · ${W.date} · click a row for full numbers and the scans it is in</div>
       <div class="cards">${cards.map(([k, v]) => `<div class="card"><div class="k">${k}</div><div class="v">${esc(v)}</div></div>`).join("")}</div>` + table(rows, cols, null);
     wire(render);
   };
