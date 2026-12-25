@@ -1,8 +1,8 @@
 """Track record: what each scan's picks did next.
 
 One signal = a stock entering a scan (not seen in it for the last REENTRY sessions).
-Entry   = the first open after the report came out, the first price you could have paid. Yahoo's
-          NSE prices often run a session late, so this can be two sessions after the prices scanned.
+Entry   = the first open after the report came out, the first price you could have paid. Reports up
+          to 24 Dec 2026 used prices a session old, so for those it is two sessions after the prices scanned.
 Exit    = the close after 5, 21, 63 and 126 sessions, counting the entry day as the first.
 Judged against every other stock the scans could have picked that day (same price and
 liquidity floor), over the same days. The excess is after COST_PCT for buying and selling.
@@ -306,7 +306,7 @@ def update(prices: dict, scans: list[dict], new_cfg: dict, cfg: dict, today: dic
         session = f"{mk.days[-1]:%Y-%m-%d}"
         if session < report:
             again = ", already scanned once" if session in st["sessions"] else ""
-            ds.warn(f"Prices end at {session}{again}, not {report}: Yahoo is behind, or the market was closed.")
+            ds.warn(f"Prices end at {session}{again}, not {report}: the market was closed, or NSE's file for the day was not out yet.")
         sig = log_session(sig, st, session, today, ids, mk, report)
         st["reports_read"] = sorted(set(st["reports_read"]) | {report})
     sig = fill(sig, mk)
@@ -317,10 +317,12 @@ def update(prices: dict, scans: list[dict], new_cfg: dict, cfg: dict, today: dic
 
 
 if __name__ == "__main__":
+    import nse_prices
     from run import CFG
     from scans import NEW_CFG, S
     px = ds.download_prices(list(ds.load_universe().SYMBOL), period="2y")
     print(f"Priced {len(px)}")
+    nse_prices.fill(px)
     o = update(px, S, NEW_CFG, CFG)
     print("\n".join(markdown(o)))
     for r_ in o["scans"]:

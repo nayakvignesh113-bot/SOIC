@@ -1,6 +1,6 @@
 # Daily NSE stock scans (SOIC StockScans equivalent + 7-NEW scan)
 
-Runs every **weekday (Mon–Fri) at 19:00 IST** on GitHub Actions (free), scans every NSE-listed stock, and posts the
+Runs every **weekday (Mon–Fri) at 18:47 IST** (GitHub may start it late) on GitHub Actions (free), scans every NSE-listed stock, and posts the
 result as a GitHub issue, which GitHub emails to you. Reports are kept in `reports/`, one `.md` and one `.xlsx`
 per day (Excel files older than 30 days are pruned, except Fridays).
 
@@ -19,8 +19,8 @@ per day (Excel files older than 30 days are pruned, except Fridays).
 ## Track record
 Every run logs the stocks that entered each scan and works out what earlier ones did since. Code and settings: `outcomes.py`.
 - **Signal**: a stock entering a scan it had not been in for 21 sessions. Stocks already in a scan on the first tracked day are not counted.
-- **Entry**: the first open after the report came out. Yahoo's NSE prices often run a session late, so a report can be built
-  on the day before's closes; the entry is still a price you could have paid. A stock locked at its upper circuit all that day counts as unbuyable.
+- **Entry**: the first open after the report came out. Reports up to 24 Dec 2026 were built on closes a session
+  old; their entries are still prices you could have paid. A stock locked at its upper circuit all that day counts as unbuyable.
 - **Outcome**: return after 5, 21, 63 and 126 sessions, minus the average return of every stock the scans could have picked that
   day (same price and liquidity floor), minus an assumed 0.5% for costs. Taxes are not included.
 - **Hit rate**: share of signals that beat the median stock. A coin toss scores 50%.
@@ -34,7 +34,8 @@ Every run logs the stocks that entered each scan and works out what earlier ones
 | What | Source | Notes |
 |---|---|---|
 | Universe | NSE `EQUITY_L.csv` | Cached copy used if the download fails |
-| Prices, 10y daily | Yahoo Finance (`yfinance`) | |
+| Prices, 10y daily | Yahoo Finance (`yfinance`) | Adjusted for splits, bonuses and dividends |
+| Latest sessions | NSE end-of-day files (`nse_prices.py`) | Yahoo often runs a session late, so sessions it lacks come from NSE. Splits and bonuses in between are handled; a stock with an unexplained jump over 35% stays on Yahoo's prices. If NSE can't be read, the report warns and uses Yahoo alone |
 | Fundamentals, shareholding, industry | Screener.in public company pages | Cached in `data/fund/`. A page is re-fetched only when it is 28 days old, or weekly during results season until the new quarter appears |
 | Bulk/block deals, insider trades, results calendar | NSE website APIs | Best effort. If NSE blocks the runner, those 5 scans come back empty and the report shows a warning |
 

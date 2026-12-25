@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 
 import data_sources as ds
+import nse_prices
 import outcomes
 from features import fund_features, price_features
 from scans import NEW_CFG, S, new_flags
@@ -120,6 +121,9 @@ def main() -> None:
 
     n500, n50, etf = ds.index_series("^CRSLDX"), ds.index_series("^NSEI"), ds.index_series("NIFTYBEES.NS")
     prices = ds.download_prices(list(uni.SYMBOL))
+    prices["NIFTYBEES"], idx = etf, {"NIFTY 500": n500, "NIFTY 50": n50}
+    nse_prices.fill(prices, idx)
+    etf, n500, n50 = prices.pop("NIFTYBEES"), idx["NIFTY 500"], idx["NIFTY 50"]
     print(f"Priced {len(prices)} in {(time.time() - T0) / 60:.1f} min")
     if len(prices) < 0.6 * len(uni):
         ds.warn(f"Price data for only {len(prices)}/{len(uni)} symbols — Yahoo throttling or symbol changes.")

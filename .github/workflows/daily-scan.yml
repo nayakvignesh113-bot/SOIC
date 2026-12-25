@@ -2,7 +2,7 @@ name: Daily stock scans
 
 on:
   schedule:
-    - cron: "30 13 * * 1-5"  # Mon–Fri 19:00 IST (after the 15:30 close)
+    - cron: "17 13 * * 1-5"  # Mon–Fri 18:47 IST: NSE's price file is out by 16:35. Off the busy half hour, where GitHub starts runs hours late
   workflow_dispatch:          # "Run workflow" button for a manual run
     inputs:
       what:
