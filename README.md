@@ -14,6 +14,21 @@ per day (Excel files older than 30 days are pruned, except Fridays).
 - **7-NEW composite**: N1–N6 scored per stock, with N7 (market) as the gate.
 - **Day-over-day**: 🆕 marks stocks that entered a scan since the previous scan.
 
+- **Track record**: what each scan's picks did next (see below).
+
+## Track record
+Every run logs the stocks that entered each scan and works out what earlier ones did since. Code and settings: `outcomes.py`.
+- **Signal**: a stock entering a scan it had not been in for 21 sessions. Stocks already in a scan on the first tracked day are not counted.
+- **Entry**: the next session's open. A stock locked at its upper circuit all that day counts as unbuyable.
+- **Outcome**: return after 5, 21, 63 and 126 sessions, minus the average return of every stock the scans could have picked that
+  day (same price and liquidity floor), minus an assumed 0.5% for costs. Taxes are not included.
+- **Hit rate**: share of signals that beat the median stock. A coin toss scores 50%.
+- **Verdict**: needs 30 finished signals over 8 separate stretches of time, each one horizon long. That is about 2 months of
+  signals for the 5-session horizon and 8 for the 21-session one. With about 50 scans tested at once, some look good by luck,
+  so the bar is raised to keep false alarms near 10%.
+- Finished outcomes are never recalculated. If a scan's rule changes, its record starts again.
+- To refresh only this: **Actions → Daily stock scans → Run workflow → outcomes**.
+
 ## Data
 | What | Source | Notes |
 |---|---|---|
