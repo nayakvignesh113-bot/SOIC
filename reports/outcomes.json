@@ -1,6 +1,6 @@
 {
 "updated": "2026-12-25",
-"through": "2026-12-23",
+"through": "2026-12-24",
 "since": "2026-12-11",
 "sessions": 7,
 "horizons": [
@@ -26,11 +26,11 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 9,
+"n": 11,
 "blocks": 1,
-"ret": 0.15,
-"excess": 1.19,
-"hit": 66.7,
+"ret": -0.15,
+"excess": 1.02,
+"hit": 72.7,
 "worst": -4.8,
 "verdict": "too early"
 },
@@ -58,12 +58,12 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 1,
+"n": 4,
 "blocks": 1,
-"ret": 5.54,
-"excess": 6.58,
-"hit": 100.0,
-"worst": 5.5,
+"ret": 5.17,
+"excess": 6.73,
+"hit": 75.0,
+"worst": -2.5,
 "verdict": "too early"
 },
 "21": {
@@ -90,11 +90,11 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 6,
+"n": 8,
 "blocks": 1,
-"ret": -1.04,
-"excess": -0.0,
-"hit": 50.0,
+"ret": 0.7,
+"excess": 1.91,
+"hit": 62.5,
 "worst": -6.7,
 "verdict": "too early"
 },
@@ -122,11 +122,11 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 2,
+"n": 4,
 "blocks": 1,
-"ret": -3.0,
-"excess": -1.96,
-"hit": 0.0,
+"ret": -0.63,
+"excess": 0.76,
+"hit": 50.0,
 "worst": -3.7,
 "verdict": "too early"
 },
@@ -154,12 +154,12 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 28,
+"n": 32,
 "blocks": 1,
-"ret": -0.97,
-"excess": 0.07,
+"ret": -1.52,
+"excess": -0.4,
 "hit": 50.0,
-"worst": -8.9,
+"worst": -12.7,
 "verdict": "too early"
 },
 "21": {
@@ -186,11 +186,11 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 27,
+"n": 37,
 "blocks": 1,
-"ret": -1.32,
-"excess": -0.28,
-"hit": 63.0,
+"ret": -1.28,
+"excess": -0.05,
+"hit": 59.5,
 "worst": -35.8,
 "verdict": "too early"
 },
@@ -218,12 +218,12 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 49,
+"n": 69,
 "blocks": 1,
-"ret": -1.67,
-"excess": -0.63,
-"hit": 42.9,
-"worst": -32.1,
+"ret": -2.12,
+"excess": -0.88,
+"hit": 43.5,
+"worst": -42.2,
 "verdict": "too early"
 },
 "21": {
@@ -250,12 +250,12 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 6,
+"n": 10,
 "blocks": 1,
-"ret": 1.01,
-"excess": 2.05,
-"hit": 83.3,
-"worst": -4.4,
+"ret": 0.49,
+"excess": 1.8,
+"hit": 80.0,
+"worst": -6.6,
 "verdict": "too early"
 },
 "21": {
@@ -282,12 +282,12 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 67,
+"n": 96,
 "blocks": 1,
-"ret": -2.61,
-"excess": -1.57,
-"hit": 44.8,
-"worst": -38.1,
+"ret": -3.71,
+"excess": -2.46,
+"hit": 42.7,
+"worst": -42.2,
 "verdict": "too early"
 },
 "21": {
@@ -314,12 +314,12 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 44,
+"n": 67,
 "blocks": 1,
-"ret": -2.77,
-"excess": -1.73,
-"hit": 47.7,
-"worst": -38.4,
+"ret": -3.85,
+"excess": -2.57,
+"hit": 43.3,
+"worst": -42.2,
 "verdict": "too early"
 },
 "21": {
@@ -346,11 +346,11 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 11,
+"n": 13,
 "blocks": 1,
-"ret": 0.63,
-"excess": 1.67,
-"hit": 81.8,
+"ret": -0.21,
+"excess": 0.94,
+"hit": 69.2,
 "worst": -8.2,
 "verdict": "too early"
 },
@@ -378,12 +378,12 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 64,
+"n": 110,
 "blocks": 1,
-"ret": -1.87,
-"excess": -0.83,
-"hit": 50.0,
-"worst": -38.1,
+"ret": -2.37,
+"excess": -1.04,
+"hit": 46.4,
+"worst": -42.2,
 "verdict": "too early"
 },
 "21": {
@@ -410,12 +410,12 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 28,
+"n": 40,
 "blocks": 1,
-"ret": -2.64,
-"excess": -1.6,
-"hit": 46.4,
-"worst": -17.7,
+"ret": -1.44,
+"excess": -0.19,
+"hit": 52.5,
+"worst": -23.8,
 "verdict": "too early"
 },
 "21": {
@@ -442,11 +442,11 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 6,
+"n": 7,
 "blocks": 1,
-"ret": -1.48,
-"excess": -0.44,
-"hit": 50.0,
+"ret": -0.88,
+"excess": 0.26,
+"hit": 57.1,
 "worst": -15.2,
 "verdict": "too early"
 },
@@ -474,11 +474,11 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 30,
+"n": 40,
 "blocks": 1,
-"ret": -2.37,
-"excess": -1.33,
-"hit": 60.0,
+"ret": -2.16,
+"excess": -0.95,
+"hit": 62.5,
 "worst": -30.2,
 "verdict": "too early"
 },
@@ -506,12 +506,12 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 6,
+"n": 10,
 "blocks": 1,
-"ret": 1.72,
-"excess": 2.76,
-"hit": 66.7,
-"worst": -3.3,
+"ret": -1.65,
+"excess": -0.33,
+"hit": 50.0,
+"worst": -9.6,
 "verdict": "too early"
 },
 "21": {
@@ -538,11 +538,11 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 18,
+"n": 22,
 "blocks": 1,
-"ret": -3.98,
-"excess": -2.94,
-"hit": 55.6,
+"ret": -3.34,
+"excess": -2.17,
+"hit": 59.1,
 "worst": -35.8,
 "verdict": "too early"
 },
@@ -570,12 +570,12 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 56,
+"n": 76,
 "blocks": 1,
-"ret": -0.14,
-"excess": 0.9,
-"hit": 64.3,
-"worst": -10.7,
+"ret": -0.86,
+"excess": 0.36,
+"hit": 60.5,
+"worst": -23.8,
 "verdict": "too early"
 },
 "21": {
@@ -602,11 +602,11 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 16,
+"n": 18,
 "blocks": 1,
-"ret": -0.39,
-"excess": 0.65,
-"hit": 75.0,
+"ret": -0.32,
+"excess": 0.8,
+"hit": 72.2,
 "worst": -10.7,
 "verdict": "too early"
 },
@@ -634,12 +634,12 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 27,
+"n": 38,
 "blocks": 1,
-"ret": -1.96,
-"excess": -0.92,
-"hit": 59.3,
-"worst": -20.9,
+"ret": -2.0,
+"excess": -0.76,
+"hit": 63.2,
+"worst": -35.3,
 "verdict": "too early"
 },
 "21": {
@@ -666,11 +666,11 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 15,
+"n": 29,
 "blocks": 1,
-"ret": -0.44,
-"excess": 0.6,
-"hit": 73.3,
+"ret": -0.3,
+"excess": 1.08,
+"hit": 69.0,
 "worst": -4.9,
 "verdict": "too early"
 },
@@ -698,11 +698,11 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 14,
+"n": 24,
 "blocks": 1,
-"ret": -1.87,
-"excess": -0.83,
-"hit": 50.0,
+"ret": -0.38,
+"excess": 0.95,
+"hit": 66.7,
 "worst": -8.1,
 "verdict": "too early"
 },
@@ -730,11 +730,11 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 10,
+"n": 13,
 "blocks": 1,
-"ret": 0.26,
-"excess": 1.3,
-"hit": 70.0,
+"ret": 0.44,
+"excess": 1.64,
+"hit": 69.2,
 "worst": -9.7,
 "verdict": "too early"
 },
@@ -762,11 +762,11 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 4,
+"n": 5,
 "blocks": 1,
-"ret": -6.93,
-"excess": -5.89,
-"hit": 75.0,
+"ret": -6.16,
+"excess": -4.99,
+"hit": 60.0,
 "worst": -38.1,
 "verdict": "too early"
 },
@@ -875,12 +875,12 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 19,
+"n": 25,
 "blocks": 1,
-"ret": -3.47,
-"excess": -2.43,
-"hit": 52.6,
-"worst": -32.1,
+"ret": -4.44,
+"excess": -3.24,
+"hit": 56.0,
+"worst": -44.5,
 "verdict": "too early"
 },
 "21": {
@@ -907,11 +907,11 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 5,
+"n": 8,
 "blocks": 1,
-"ret": -3.65,
-"excess": -2.61,
-"hit": 40.0,
+"ret": -0.87,
+"excess": 0.43,
+"hit": 62.5,
 "worst": -6.8,
 "verdict": "too early"
 },
@@ -939,11 +939,11 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 5,
+"n": 6,
 "blocks": 1,
-"ret": -7.89,
-"excess": -6.85,
-"hit": 60.0,
+"ret": -7.47,
+"excess": -6.32,
+"hit": 50.0,
 "worst": -38.1,
 "verdict": "too early"
 },
@@ -998,11 +998,11 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 3,
+"n": 4,
 "blocks": 1,
-"ret": -1.18,
-"excess": -0.14,
-"hit": 33.3,
+"ret": -0.42,
+"excess": 0.8,
+"hit": 50.0,
 "worst": -8.1,
 "verdict": "too early"
 },
@@ -1084,12 +1084,12 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 25,
+"n": 36,
 "blocks": 1,
-"ret": 0.17,
-"excess": 1.21,
-"hit": 64.0,
-"worst": -9.7,
+"ret": -1.6,
+"excess": -0.35,
+"hit": 55.6,
+"worst": -43.6,
 "verdict": "too early"
 },
 "21": {
@@ -1116,12 +1116,12 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 7,
+"n": 25,
 "blocks": 1,
-"ret": -2.72,
-"excess": -1.68,
-"hit": 42.9,
-"worst": -7.8,
+"ret": -0.95,
+"excess": 0.59,
+"hit": 64.0,
+"worst": -9.1,
 "verdict": "too early"
 },
 "21": {
@@ -1148,11 +1148,11 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 31,
+"n": 42,
 "blocks": 1,
-"ret": 0.22,
-"excess": 1.26,
-"hit": 71.0,
+"ret": 0.48,
+"excess": 1.7,
+"hit": 64.3,
 "worst": -17.7,
 "verdict": "too early"
 },
@@ -1180,10 +1180,10 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 4,
+"n": 8,
 "blocks": 1,
-"ret": 0.8,
-"excess": 1.85,
+"ret": -0.75,
+"excess": 0.63,
 "hit": 50.0,
 "worst": -3.7,
 "verdict": "too early"
@@ -1239,7 +1239,12 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 0,
+"n": 1,
+"blocks": 1,
+"ret": 13.88,
+"excess": 15.61,
+"hit": 100.0,
+"worst": 13.9,
 "verdict": "too early"
 },
 "21": {
@@ -1347,11 +1352,11 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 2,
+"n": 3,
 "blocks": 1,
-"ret": -1.82,
-"excess": -0.78,
-"hit": 50.0,
+"ret": -0.92,
+"excess": 0.35,
+"hit": 66.7,
 "worst": -7.6,
 "verdict": "too early"
 },
@@ -1379,11 +1384,11 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 6,
+"n": 8,
 "blocks": 1,
-"ret": 2.02,
-"excess": 3.06,
-"hit": 66.7,
+"ret": 0.97,
+"excess": 2.18,
+"hit": 62.5,
 "worst": -4.1,
 "verdict": "too early"
 },
@@ -1443,7 +1448,12 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 0,
+"n": 1,
+"blocks": 1,
+"ret": -9.57,
+"excess": -7.84,
+"hit": 0.0,
+"worst": -9.6,
 "verdict": "too early"
 },
 "21": {
@@ -1551,12 +1561,12 @@
 "lost": 0,
 "h": {
 "5": {
-"n": 91,
+"n": 130,
 "blocks": 1,
-"ret": -2.0,
-"excess": -0.96,
-"hit": 49.5,
-"worst": -38.1,
+"ret": -2.74,
+"excess": -1.49,
+"hit": 46.9,
+"worst": -42.2,
 "verdict": "too early"
 },
 "21": {
