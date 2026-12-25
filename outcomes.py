@@ -150,14 +150,14 @@ def catch_up(sig: pd.DataFrame, st: dict, mk: Market, scans: list[dict], ids: di
             continue
         try:
             x = pd.ExcelFile(p)
-            session = mk.session_of(x.parse("All features", index_col=0)["close"])
+            session = mk.session_of(pd.read_excel(x, "All features", index_col=0)["close"])
             if session is None:
                 print(f"Track record: {p.name} matches no session, not logged")
             else:
-                members = {"7-NEW": [str(s) for s in x.parse("7-NEW", index_col=0).index]}
-                for i, r in x.parse("Summary").iterrows():  # scan sheets follow the four fixed ones, in order
+                members = {"7-NEW": [str(s) for s in pd.read_excel(x, "7-NEW", index_col=0).index]}
+                for i, r in pd.read_excel(x, "Summary").iterrows():  # scan sheets follow the four fixed ones, in order
                     if rules.get(r["scan"]) == r["rule"]:   # a rule worded differently then is another rule
-                        members[r["scan"]] = [str(s) for s in x.parse(x.sheet_names[4 + i], index_col=0).index]
+                        members[r["scan"]] = [str(s) for s in pd.read_excel(x, x.sheet_names[4 + i], index_col=0).index]
                 sig = log_session(sig, st, session, members, ids, mk)
             st["reports_read"].append(p.stem)
         except Exception as e:  # noqa: BLE001  one unreadable file must not stop the rest

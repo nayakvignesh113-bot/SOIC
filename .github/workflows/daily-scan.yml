@@ -50,7 +50,7 @@ jobs:
           done
           git add -A reports data || true
           git commit -m "Scan $(date +%F)" || echo "nothing to commit"
-          git pull --rebase -X theirs origin main || true
+          git pull --rebase -X theirs origin "$GITHUB_REF_NAME" || true
           git push
 
       - name: Post daily update as an issue (GitHub emails you)
