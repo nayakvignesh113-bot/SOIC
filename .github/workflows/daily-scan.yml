@@ -37,7 +37,7 @@ jobs:
         env:
           TIME_BUDGET_MIN: "300"
           PYTHONUNBUFFERED: "1"
-        run: ${{ inputs.what == 'outcomes' && 'python outcomes.py' || 'python run.py' }}
+        run: ${{ inputs.what == 'outcomes' && 'python run.py' || 'python run.py' }}
 
       - name: Commit reports and fundamentals cache
         if: always()
