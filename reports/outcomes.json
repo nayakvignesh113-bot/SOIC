@@ -1,0 +1,1577 @@
+{
+"updated": "2026-12-25",
+"through": "2026-12-23",
+"since": "2026-12-11",
+"sessions": 7,
+"horizons": [
+5,
+21,
+63,
+126
+],
+"main": 21,
+"cost_pct": 0.5,
+"min_signals": 30,
+"min_blocks": 8,
+"reentry": 21,
+"signals": 2533,
+"scans": [
+{
+"scan": "7-NEW",
+"cat": "Composite",
+"fidelity": "ours",
+"signals": 27,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 9,
+"blocks": 1,
+"ret": 0.15,
+"excess": 1.19,
+"hit": 66.7,
+"worst": -4.8,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Long Term Breakout",
+"cat": "Technical",
+"fidelity": "ours",
+"signals": 10,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 1,
+"blocks": 1,
+"ret": 5.54,
+"excess": 6.58,
+"hit": 100.0,
+"worst": 5.5,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Highest Ever Monthly Volume",
+"cat": "Technical",
+"fidelity": "published",
+"signals": 18,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 6,
+"blocks": 1,
+"ret": -1.04,
+"excess": -0.0,
+"hit": 50.0,
+"worst": -6.7,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Highest Ever Weekly Volume",
+"cat": "Technical",
+"fidelity": "published",
+"signals": 14,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 2,
+"blocks": 1,
+"ret": -3.0,
+"excess": -1.96,
+"hit": 0.0,
+"worst": -3.7,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Gap Up 4%",
+"cat": "Technical",
+"fidelity": "published",
+"signals": 75,
+"since": "2026-12-11",
+"unbuyable": 1,
+"lost": 0,
+"h": {
+"5": {
+"n": 28,
+"blocks": 1,
+"ret": -0.97,
+"excess": 0.07,
+"hit": 50.0,
+"worst": -8.9,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Fresh 52-Week Highs (Recent Days)",
+"cat": "Technical",
+"fidelity": "published",
+"signals": 92,
+"since": "2026-12-11",
+"unbuyable": 1,
+"lost": 0,
+"h": {
+"5": {
+"n": 27,
+"blocks": 1,
+"ret": -1.32,
+"excess": -0.28,
+"hit": 63.0,
+"worst": -35.8,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Early Volume Signs",
+"cat": "Technical",
+"fidelity": "ours",
+"signals": 167,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 49,
+"blocks": 1,
+"ret": -1.67,
+"excess": -0.63,
+"hit": 42.9,
+"worst": -32.1,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Early Growth & Relative Strength",
+"cat": "Technical",
+"fidelity": "published",
+"signals": 24,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 6,
+"blocks": 1,
+"ret": 1.01,
+"excess": 2.05,
+"hit": 83.3,
+"worst": -4.4,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "4% Smart Money Entering",
+"cat": "Technical",
+"fidelity": "published",
+"signals": 274,
+"since": "2026-12-11",
+"unbuyable": 1,
+"lost": 0,
+"h": {
+"5": {
+"n": 67,
+"blocks": 1,
+"ret": -2.61,
+"excess": -1.57,
+"hit": 44.8,
+"worst": -38.1,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Movers & Shakers",
+"cat": "Technical",
+"fidelity": "ours",
+"signals": 184,
+"since": "2026-12-11",
+"unbuyable": 1,
+"lost": 0,
+"h": {
+"5": {
+"n": 44,
+"blocks": 1,
+"ret": -2.77,
+"excess": -1.73,
+"hit": 47.7,
+"worst": -38.4,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Short Term Breakout",
+"cat": "Technical",
+"fidelity": "ours",
+"signals": 37,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 11,
+"blocks": 1,
+"ret": 0.63,
+"excess": 1.67,
+"hit": 81.8,
+"worst": -8.2,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Volume Rocketing",
+"cat": "Technical",
+"fidelity": "ours",
+"signals": 241,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 64,
+"blocks": 1,
+"ret": -1.87,
+"excess": -0.83,
+"hit": 50.0,
+"worst": -38.1,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Weekly Trend Twist",
+"cat": "Technical",
+"fidelity": "partial",
+"signals": 72,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 28,
+"blocks": 1,
+"ret": -2.64,
+"excess": -1.6,
+"hit": 46.4,
+"worst": -17.7,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Monthly Trend Twist",
+"cat": "Technical",
+"fidelity": "partial",
+"signals": 18,
+"since": "2026-12-11",
+"unbuyable": 1,
+"lost": 0,
+"h": {
+"5": {
+"n": 6,
+"blocks": 1,
+"ret": -1.48,
+"excess": -0.44,
+"hit": 50.0,
+"worst": -15.2,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Early Stage 2",
+"cat": "Technical",
+"fidelity": "partial",
+"signals": 73,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 30,
+"blocks": 1,
+"ret": -2.37,
+"excess": -1.33,
+"hit": 60.0,
+"worst": -30.2,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Bombed Out IPO",
+"cat": "Technical",
+"fidelity": "ours",
+"signals": 34,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 6,
+"blocks": 1,
+"ret": 1.72,
+"excess": 2.76,
+"hit": 66.7,
+"worst": -3.3,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Breakout Horizon",
+"cat": "Technical",
+"fidelity": "ours",
+"signals": 48,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 18,
+"blocks": 1,
+"ret": -3.98,
+"excess": -2.94,
+"hit": 55.6,
+"worst": -35.8,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Cyclone",
+"cat": "Technical",
+"fidelity": "partial",
+"signals": 139,
+"since": "2026-12-11",
+"unbuyable": 1,
+"lost": 0,
+"h": {
+"5": {
+"n": 56,
+"blocks": 1,
+"ret": -0.14,
+"excess": 0.9,
+"hit": 64.3,
+"worst": -10.7,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Turbo Surge",
+"cat": "Technical",
+"fidelity": "partial",
+"signals": 35,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 16,
+"blocks": 1,
+"ret": -0.39,
+"excess": 0.65,
+"hit": 75.0,
+"worst": -10.7,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Alpha Leaders",
+"cat": "Technical",
+"fidelity": "ours",
+"signals": 79,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 27,
+"blocks": 1,
+"ret": -1.96,
+"excess": -0.92,
+"hit": 59.3,
+"worst": -20.9,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "The Consolidators",
+"cat": "Technical",
+"fidelity": "ours",
+"signals": 54,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 15,
+"blocks": 1,
+"ret": -0.44,
+"excess": 0.6,
+"hit": 73.3,
+"worst": -4.9,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "High Growth Early Phases",
+"cat": "Fundamental",
+"fidelity": "published",
+"signals": 46,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 14,
+"blocks": 1,
+"ret": -1.87,
+"excess": -0.83,
+"hit": 50.0,
+"worst": -8.1,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Techno Funda",
+"cat": "Fundamental",
+"fidelity": "ours",
+"signals": 27,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 10,
+"blocks": 1,
+"ret": 0.26,
+"excess": 1.3,
+"hit": 70.0,
+"worst": -9.7,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Super Growth Scan",
+"cat": "Fundamental",
+"fidelity": "published",
+"signals": 10,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 4,
+"blocks": 1,
+"ret": -6.93,
+"excess": -5.89,
+"hit": 75.0,
+"worst": -38.1,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Heavy Capex Businesses",
+"cat": "Fundamental",
+"fidelity": "published",
+"signals": 0,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 0,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Driving Deleverage",
+"cat": "Fundamental",
+"fidelity": "partial",
+"signals": 0,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 0,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Margin Mavericks",
+"cat": "Fundamental",
+"fidelity": "partial",
+"signals": 1,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 0,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Buoyant Growth",
+"cat": "Fundamental",
+"fidelity": "partial",
+"signals": 49,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 19,
+"blocks": 1,
+"ret": -3.47,
+"excess": -2.43,
+"hit": 52.6,
+"worst": -32.1,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Explosive Growth",
+"cat": "Fundamental",
+"fidelity": "partial",
+"signals": 12,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 5,
+"blocks": 1,
+"ret": -3.65,
+"excess": -2.61,
+"hit": 40.0,
+"worst": -6.8,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Smart Money Moves",
+"cat": "Holdings",
+"fidelity": "partial",
+"signals": 10,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 5,
+"blocks": 1,
+"ret": -7.89,
+"excess": -6.85,
+"hit": 60.0,
+"worst": -38.1,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Institutional Influx",
+"cat": "Holdings",
+"fidelity": "ours",
+"signals": 0,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 0,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Bulk Block Deals",
+"cat": "Holdings",
+"fidelity": "published",
+"signals": 10,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 3,
+"blocks": 1,
+"ret": -1.18,
+"excess": -0.14,
+"hit": 33.3,
+"worst": -8.1,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Insider Trading Buying",
+"cat": "Holdings",
+"fidelity": "ours",
+"signals": 0,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 0,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Insider Trading Selling",
+"cat": "Holdings",
+"fidelity": "ours",
+"signals": 0,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 0,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Index Outperformance 3 Months",
+"cat": "Relative Performance",
+"fidelity": "published",
+"signals": 70,
+"since": "2026-12-11",
+"unbuyable": 1,
+"lost": 0,
+"h": {
+"5": {
+"n": 25,
+"blocks": 1,
+"ret": 0.17,
+"excess": 1.21,
+"hit": 64.0,
+"worst": -9.7,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Index Outperformance 1 Year",
+"cat": "Relative Performance",
+"fidelity": "published",
+"signals": 47,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 7,
+"blocks": 1,
+"ret": -2.72,
+"excess": -1.68,
+"hit": 42.9,
+"worst": -7.8,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Industry Outperformance 3 Months",
+"cat": "Relative Performance",
+"fidelity": "published",
+"signals": 88,
+"since": "2026-12-11",
+"unbuyable": 1,
+"lost": 0,
+"h": {
+"5": {
+"n": 31,
+"blocks": 1,
+"ret": 0.22,
+"excess": 1.26,
+"hit": 71.0,
+"worst": -17.7,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Industry Outperformance 1 Year",
+"cat": "Relative Performance",
+"fidelity": "published",
+"signals": 20,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 4,
+"blocks": 1,
+"ret": 0.8,
+"excess": 1.85,
+"hit": 50.0,
+"worst": -3.7,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Margin Expansion",
+"cat": "Results Tracker",
+"fidelity": "ours",
+"signals": 2,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 0,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Strong Quarterly Growth",
+"cat": "Results Tracker",
+"fidelity": "ours",
+"signals": 7,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 0,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Result Calendar",
+"cat": "Results Tracker",
+"fidelity": "published",
+"signals": 1,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 0,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Post Earnings Announcement Drift (PEAD)",
+"cat": "Results Tracker",
+"fidelity": "ours",
+"signals": 0,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 0,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "SOIC \u2013 Improving OPMs",
+"cat": "Ishmohit \u00b7 Screener",
+"fidelity": "partial",
+"signals": 0,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 0,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Current Quarterly Growth Rates (Canslim/Trishul)",
+"cat": "Ishmohit \u00b7 Screener",
+"fidelity": "published",
+"signals": 5,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 2,
+"blocks": 1,
+"ret": -1.82,
+"excess": -0.78,
+"hit": 50.0,
+"worst": -7.6,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Tod Fod Growth",
+"cat": "Ishmohit \u00b7 Screener",
+"fidelity": "published",
+"signals": 11,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 6,
+"blocks": 1,
+"ret": 2.02,
+"excess": 3.06,
+"hit": 66.7,
+"worst": -4.1,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Variant Perception (PEG < 2)",
+"cat": "Ishmohit \u00b7 Screener",
+"fidelity": "partial",
+"signals": 2,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 1,
+"blocks": 1,
+"ret": -0.09,
+"excess": 0.95,
+"hit": 100.0,
+"worst": -0.1,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "CAPEX Screen 1",
+"cat": "Ishmohit \u00b7 Screener",
+"fidelity": "published",
+"signals": 1,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 0,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "50% Growth in Gross Block",
+"cat": "Ishmohit \u00b7 Screener",
+"fidelity": "partial",
+"signals": 0,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 0,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "FII+DII Lapping Up (1 year)",
+"cat": "Ishmohit \u00b7 Screener",
+"fidelity": "published",
+"signals": 0,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 0,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Companies Giving Out Profits",
+"cat": "Ishmohit \u00b7 Screener",
+"fidelity": "published",
+"signals": 0,
+"since": "2026-12-11",
+"unbuyable": 0,
+"lost": 0,
+"h": {
+"5": {
+"n": 0,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+},
+{
+"scan": "Daily Price Movers",
+"cat": "Ishmohit \u00b7 Screener",
+"fidelity": "published",
+"signals": 399,
+"since": "2026-12-11",
+"unbuyable": 1,
+"lost": 0,
+"h": {
+"5": {
+"n": 91,
+"blocks": 1,
+"ret": -2.0,
+"excess": -0.96,
+"hit": 49.5,
+"worst": -38.1,
+"verdict": "too early"
+},
+"21": {
+"n": 0,
+"verdict": "too early"
+},
+"63": {
+"n": 0,
+"verdict": "too early"
+},
+"126": {
+"n": 0,
+"verdict": "too early"
+}
+}
+}
+]
+}

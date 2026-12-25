@@ -13,6 +13,8 @@ import numpy as np
 import pandas as pd
 
 import data_sources as ds
+import nse_prices
+import outcomes
 from features import fund_features, price_features
 from scans import NEW_CFG, S, new_flags
 
@@ -119,6 +121,9 @@ def main() -> None:
 
     n500, n50, etf = ds.index_series("^CRSLDX"), ds.index_series("^NSEI"), ds.index_series("NIFTYBEES.NS")
     prices = ds.download_prices(list(uni.SYMBOL))
+    prices["NIFTYBEES"], idx = etf, {"NIFTY 500": n500, "NIFTY 50": n50}
+    nse_prices.fill(prices, idx)
+    etf, n500, n50 = prices.pop("NIFTYBEES"), idx["NIFTY 500"], idx["NIFTY 50"]
     print(f"Priced {len(prices)} in {(time.time() - T0) / 60:.1f} min")
     if len(prices) < 0.6 * len(uni):
         ds.warn(f"Price data for only {len(prices)}/{len(uni)} symbols — Yahoo throttling or symbol changes.")
@@ -191,6 +196,16 @@ def main() -> None:
     fresh = {k: sorted(set(v) - set(prev["scans"].get(k, []))) for k, v in cur.items()}
     first_run = not prev["scans"]
 
+    # what earlier picks did next; a fault here must not cost the day's scan
+    track_md: list[str] = []
+    try:
+        track_md = outcomes.markdown(outcomes.update(prices, S, NEW_CFG, CFG, cur, today.isoformat()))
+    except Exception as e:  # noqa: BLE001
+        ds.warn(f"Track record not updated: {e}")
+    idx_day, px_days = n500.index[-1].date(), pd.Series([d.index[-1].date() for d in prices.values()])
+    if idx_day != px_days.mode().iloc[0]:
+        ds.warn(f"Nifty 500 is at {idx_day} but stocks are at {px_days.mode().iloc[0]}: relative strength and alpha are a day out.")
+
     mkt["warnings"] = " | ".join(ds.WARNINGS)
 
     # ---------------- excel
@@ -246,6 +261,7 @@ def main() -> None:
                  f"{t(r.N4)} {fmtv(r.share_chg_4q)}%/{fmtv(r.ud_vol,2)} | {t(r.N5)} {fmtv(r.rs,0)} | "
                  f"{t(r.N6)} {fmtv(r.inst_d4q)}/{fmtv(r.inst_d1q)}pp |")
     L += ["", "_N3's catalyst half (new product / management / capacity) and N6's quality half (which funds) need a manual check._", ""]
+    L += track_md
     L += ["## SOIC-style scans", "", "🆕 = new since the previous scan. Full lists and all metrics: the Excel file in `reports/`.", ""]
     cat = None
     for sc in S:

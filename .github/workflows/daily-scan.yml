@@ -2,8 +2,14 @@ name: Daily stock scans
 
 on:
   schedule:
-    - cron: "30 13 * * 1-5"  # Mon–Fri 19:00 IST (after the 15:30 close)
+    - cron: "17 13 * * 1-5"  # Mon–Fri 18:47 IST: NSE's price file is out by 16:35. Off the busy half hour, where GitHub starts runs hours late
   workflow_dispatch:          # "Run workflow" button for a manual run
+    inputs:
+      what:
+        description: "full = today's scans; outcomes = only refresh the track record"
+        type: choice
+        options: [full, outcomes]
+        default: full
 
 permissions:
   contents: write
@@ -31,7 +37,7 @@ jobs:
         env:
           TIME_BUDGET_MIN: "300"
           PYTHONUNBUFFERED: "1"
-        run: python run.py
+        run: ${{ inputs.what == 'outcomes' && 'python outcomes.py' || 'python run.py' }}
 
       - name: Commit reports and fundamentals cache
         if: always()
@@ -44,11 +50,11 @@ jobs:
           done
           git add -A reports data || true
           git commit -m "Scan $(date +%F)" || echo "nothing to commit"
-          git pull --rebase -X theirs origin main || true
+          git pull --rebase -X theirs origin "$GITHUB_REF_NAME" || true
           git push
 
       - name: Post daily update as an issue (GitHub emails you)
-        if: success()
+        if: success() && inputs.what != 'outcomes'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

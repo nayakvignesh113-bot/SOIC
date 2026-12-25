@@ -52,6 +52,10 @@ tr.det td{background:#fbfcfe;text-align:left;white-space:normal;cursor:default}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .card .k{color:var(--mute);font-size:12px}.card .v{font-size:19px;font-weight:650}.card .v.t{font-size:15px}
 .warn{background:#fff3d6;border:1px solid #f0d28a;border-radius:9px;padding:9px 12px;margin-bottom:12px}
+.v-beats{background:#dff3e6;color:var(--up)}.v-lags{background:#fde2e2;color:var(--dn)}.v-none{background:var(--chip);color:var(--mute)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:0 0 12px}
+.seg button{font:inherit;border:0;background:var(--panel);color:var(--ink);padding:7px 12px;cursor:pointer}.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.tr{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:13px}
 .tick{color:var(--up);font-weight:700}.dot{color:#b8bfca}
 #msg{padding:40px;color:var(--mute)}
 @media (max-width:800px){.wrap{flex-direction:column}nav{width:100%;max-height:none;position:static}#q{width:150px}}
@@ -78,6 +82,7 @@ const LABEL = {gap_pct:"Gap %",ret_1d:"1D %",turnover_cr:"Turnover Cr",cwip_rati
   alpha_3m:"α 3M pp",alpha_1y:"α 1Y pp",ind_alpha_3m:"vs Ind 3M pp",ind_alpha_1y:"vs Ind 1Y pp",deal_pct_mcap:"Deal % MCap",
   insider_net_cr:"Insider net Cr",next_result_days:"Results in (days)",result_gap:"Result gap %",opm_q:"OPM Q %",roe:"ROE %",np_q:"PAT Q Cr",peg:"PEG",fa_growth:"Net block gr %",inst_d4q:"ΔInst 4Q pp",div_payout:"Div payout %"};
 const NEWCOLS = [["N1","N1 EPS power"],["N2","N2 Run-rate"],["N3","N3 Highs"],["N4","N4 Supply"],["N5","N5 Leader"],["N6","N6 Inst."]];
+let TR = null; // track record: what earlier picks did next (reports/outcomes.json)
 let W = {}, PREV = null, view = null, sortK = null, sortD = -1, openSym = null;
 
 const $ = s => document.querySelector(s);
@@ -142,7 +147,7 @@ function header() {
 function isNew(scan, sym) { return PREV && PREV[scan] && !PREV[scan].has(sym); }
 
 function navBuild() {
-  let h = `<h3>Overview</h3><a data-v="market">Market & industries</a><a data-v="7-NEW"><span>7-NEW scan</span><span class="n">${W.nw.length}${newCount("7-NEW", W.nw)}</span></a>`;
+  let h = `<h3>Overview</h3><a data-v="market">Market & industries</a>${TR ? '<a data-v="track">Track record</a>' : ""}<a data-v="7-NEW"><span>7-NEW scan</span><span class="n">${W.nw.length}${newCount("7-NEW", W.nw)}</span></a>`;
   let cat = null;
   for (const s of W.scans) {
     if (s.category !== cat) { cat = s.category; h += `<h3>${esc(cat)}</h3>`; }
@@ -158,6 +163,7 @@ function route() {
   view = v; openSym = null;
   $("#nav").querySelectorAll("a").forEach(a => a.classList.toggle("on", a.dataset.v === v));
   if (v === "market") return market();
+  if (v === "track" && TR) { sortK = null; return trackView(); }
   if (v.startsWith("stock:")) return stock(v.slice(6));
   if (v.startsWith("industry:")) { sortK = "rs"; sortD = -1; return industryView(v.slice(9)); }
   if (v === "7-NEW") { sortK = "NEW_score"; sortD = -1; return newView(); }
@@ -208,7 +214,7 @@ function scanView(s, extra) {
   const cols = [...extra.map(k => [k, LABEL[k] || k, 1, /ret|alpha|gap|yoy|insider|deal/.test(k) ? 1 : 0]), ...COLS];
   const render = () => {
     $("#main").innerHTML = `${warnBox()}<h2>${esc(s.scan)}<span class="badge ${esc(s.fidelity)}">${s.fidelity === "published" ? (s.category && s.category.startsWith("Ishmohit") ? "exact Screener query" : "SOIC thresholds") : s.fidelity === "partial" ? (s.category && s.category.startsWith("Ishmohit") ? "one input approximated" : "SOIC indicators, our thresholds") : "our reconstruction"}</span></h2>
-      <div class="meta">${esc(s.rule)} · ${s.rows.length} stocks · ${W.date}</div>` + table(s.rows, cols, s.scan);
+      <div class="meta">${esc(s.rule)} · ${s.rows.length} stocks · ${W.date}</div>${trackLine(s.scan)}` + table(s.rows, cols, s.scan);
     wire(render);
   };
   render();
@@ -218,7 +224,7 @@ function newView() {
   const cols = [...NEWCOLS.map(([k, l]) => [k, l, 0, "b"]), ["eps_yoy","EPS YoY %",0,1], ["sales_yoy","Sales YoY %",0,1], ["eps_ttm_g","TTM EPS gr %",0,1],
     ["off_high","Off 52wH %",1], ["rs","RS",0], ["inst_d4q","ΔInst 4Q pp",1,1], ["NEW_score","Score /6",0]];
   const render = () => {
-    $("#main").innerHTML = `${warnBox()}<h2>7-NEW scan</h2><div class="meta">Stocks meeting ≥4 of N1–N6. N7 (market) is the header pill. Catalyst (N3) and fund quality (N6) need a manual check. ${W.nw.length} stocks.</div>` + table(W.nw, cols, "7-NEW");
+    $("#main").innerHTML = `${warnBox()}<h2>7-NEW scan</h2><div class="meta">Stocks meeting ≥4 of N1–N6. N7 (market) is the header pill. Catalyst (N3) and fund quality (N6) need a manual check. ${W.nw.length} stocks.</div>${trackLine("7-NEW")}` + table(W.nw, cols, "7-NEW");
     wire(render);
   };
   render();
@@ -241,6 +247,41 @@ function stock(sym) {
   sym = sym.toUpperCase();
   $("#main").innerHTML = `<h2>${esc(sym)}</h2><div class="meta">${esc((W.feat[sym] || {}).name || "Not in this scan's universe")} · ${esc((W.feat[sym] || {}).industry || "")}</div><div class="card">${detail(sym)}</div>`;
   wire(() => stock(sym));
+}
+
+const vBadge = z => { const v = z.verdict; return `<span class="badge ${v === "beats" ? "v-beats" : v === "lags" ? "v-lags" : "v-none"}">${v === "beats" ? "beats average" : v === "lags" ? "lags average" : esc(v)}</span>`; };
+const rng = z => z.lo === undefined ? "–" : `${f(z.lo, 1, 1)} to ${f(z.hi, 1, 1)}`;
+let trH = null;
+
+// one line on each scan's page: how its earlier picks did
+function trackLine(scan) {
+  const r = TR && TR.scans.find(x => x.scan === scan);
+  if (!r) return "";
+  const parts = TR.horizons.map(h => { const z = r.h[h]; return z.n ? `<b>${h} sessions</b>: ${f(z.excess, 1, 1)}% vs average, beat median ${f(z.hit, 0)}% (${z.n} finished)${vBadge(z)}` : ""; }).filter(Boolean);
+  return `<div class="tr"><a class="ind" href="#track">Track record</a> · ${r.signals} signals since ${esc(r.since || "–")}${parts.length ? "<br>" + parts.join("<br>") : " · none finished yet"}</div>`;
+}
+
+function trackView() {
+  trH = trH || TR.main;
+  const cols = [["n","Finished",0],["ret","Avg return %",1,1],["excess","vs average %",1,1],["range","95% range"],["hit","Beat median %",0],["worst","Worst %",0,1],["signals","All signals",0],["unbuyable","Unbuyable",0]];
+  if (!sortK) { sortK = "excess"; sortD = -1; }
+  const render = () => {
+    const rows = TR.scans.map(r => ({...r, ...r.h[trH], _id: r.scan}));
+    const rank = {beats: 0, "no edge shown": 1, lags: 1, "too early": 2};
+    const list = sorted(rows); if (sortK === "excess") list.sort((a, b) => rank[a.verdict] - rank[b.verdict] || (a.verdict === "too early" ? b.n - a.n : 0)); // no ranking by results that are still noise
+    const th = `<tr><th class="l">Scan</th><th class="l">Verdict</th>${cols.map(c => c[0] === "range" ? "<th>95% range</th>" : `<th data-k="${c[0]}">${c[1]}${sortK === c[0] ? (sortD < 0 ? " ▾" : " ▴") : ""}</th>`).join("")}</tr>`;
+    const body = list.map(r => `<tr data-scan="${esc(r.scan)}"><td class="l"><span class="sym">${esc(r.scan)}</span></td><td class="l">${vBadge(r)}</td>${cols.map(c => c[0] === "range" ? `<td>${rng(r)}</td>` : `<td class="${cls(r[c[0]], c[3])}">${f(r[c[0]], c[2], c[3])}</td>`).join("")}</tr>`).join("");
+    $("#main").innerHTML = `<h2>Track record</h2>
+      <div class="meta">What each scan's picks did next. ${f(TR.signals, 0)} signals over ${TR.sessions} sessions since ${esc(TR.since)}; prices to ${esc(TR.through)}.</div>
+      <div class="seg" role="group" aria-label="Sessions held">${TR.horizons.map(h => `<button data-h="${h}" aria-pressed="${h === trH}">${h} sessions</button>`).join("")}</div>
+      <div class="tw"><table><thead>${th}</thead><tbody>${body}</tbody></table></div>
+      <div class="meta" style="margin-top:12px">Bought at the first open after each report came out. "vs average" is against every stock the scans could have picked that day, after ${TR.cost_pct}% costs, before tax. A coin toss beats the median 50% of the time.
+      A verdict needs ${TR.min_signals} finished signals over ${TR.min_blocks} separate stretches of ${trH} sessions, and must hold up against luck across all scans tested. Until then the numbers are noise.</div>`;
+    $("#main").querySelectorAll("button[data-h]").forEach(b => b.onclick = () => { trH = +b.dataset.h; render(); });
+    $("#main").querySelectorAll("th[data-k]").forEach(t => t.onclick = () => { const k = t.dataset.k; sortD = sortK === k ? -sortD : -1; sortK = k; render(); });
+    $("#main").querySelectorAll("tr[data-scan]").forEach(t => t.onclick = () => { location.hash = encodeURIComponent(t.dataset.scan); });
+  };
+  render();
 }
 
 function market() {
@@ -284,6 +325,7 @@ window.addEventListener("hashchange", () => W.date && route());
 
 (async () => {
   try {
+    TR = await fetch("reports/outcomes.json").then(r => r.ok ? r.json() : null).catch(() => null);
     const list = await dates();
     if (!list.length) { $("#main").innerHTML = '<div id="msg">No scan results yet. The first run is still going; check back after it finishes.</div>'; return; }
     $("#wk").innerHTML = list.map(d => `<option>${d}</option>`).join("");
