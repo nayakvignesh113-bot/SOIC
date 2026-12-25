@@ -111,3 +111,24 @@ def test_nse_down_keeps_yahoo_and_warns(nse, monkeypatch):
     px = {s: FLAT for s in nse[0]}
     N.fill(px, {}, dt.datetime(2026, 12, 24, 19, 0, tzinfo=N.IST), wait=(1, 0))
     assert len(px["S0"]) == len(FLAT) and "not read" in ds.WARNINGS[0]
+
+
+def test_split_and_bonus_on_one_day_multiply_and_repeats_do_not(nse, monkeypatch):
+    """Bosch, 23 Dec 2026: face value 10 to 2 and a 3:1 bonus, one share became twenty."""
+    ex = T("2026-12-24")
+    rows = pd.DataFrame({"symbol": ["S1", "S1"], "ex": [ex, ex], "factor": [0.2, 0.25]})
+    monkeypatch.setattr(N, "day_actions", lambda d: rows)
+    d24 = nse[1][ex.date()]; d24.loc["S1", N.BAR[:4]] *= 0.05
+    px = {s: FLAT.iloc[:-1] for s in nse[0]}
+    r = N.fill(px, {}, dt.datetime(2026, 12, 24, 19, 0, tzinfo=N.IST), wait=(1, 0))
+    assert r["held"] == [] and px["S1"]["Close"].tolist() == pytest.approx((FLAT["Close"] * 0.05).tolist())
+
+
+def test_half_applied_split_in_yahoo_is_mended():
+    """SBCL, Dec 2026: Yahoo cut only the last days to a third; the exchange shows no fall."""
+    y = FLAT.copy(); y.iloc[-5:] = N._scale(y.iloc[-5:], 1 / 3)
+    m = N.mend(y, bars(FLAT, 12))
+    assert m["Close"].pct_change().abs().max() < 0.02
+    assert m["Close"].iloc[-1] == y["Close"].iloc[-1]
+    real = FLAT.copy(); real.iloc[-5:] = N._scale(real.iloc[-5:], 0.5)      # a real crash stays
+    assert N.mend(real, bars(real, 12)) is real

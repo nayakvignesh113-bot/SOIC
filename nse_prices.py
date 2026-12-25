@@ -128,6 +128,22 @@ def _scale(d: pd.DataFrame, k: float) -> pd.DataFrame:
     return out
 
 
+def mend(h: pd.DataFrame, bars: dict[pd.Timestamp, pd.Series]) -> pd.DataFrame:
+    """Yahoo sometimes adjusts only the last few days for a split, which leaves a crash (or a leap) that never
+    happened. Where its price jumps and the exchange's did not, bring the older history to the newer scale."""
+    tail = h["Close"].iloc[-LOOKBACK:]
+    days = pd.DatetimeIndex(tail.index).tz_localize(None).normalize()
+    for i in range(1, len(days)):
+        a, b = days[i - 1], days[i]
+        if a in bars and b in bars:
+            y, x = tail.iloc[i] / tail.iloc[i - 1], bars[b]["Close"] / bars[a]["Close"]
+            if abs(y - 1) > JUMP and abs(x - 1) <= 0.2:
+                cut = len(h) - len(tail) + i
+                h = pd.concat([_scale(h.iloc[:cut], y / x), h.iloc[cut:]])
+                tail = h["Close"].iloc[-LOOKBACK:]
+    return h
+
+
 def extend(h: pd.DataFrame, bars: dict[pd.Timestamp, pd.Series], acts: list[tuple[pd.Timestamp, float]]) -> tuple[pd.DataFrame, str]:
     """One stock: Yahoo history `h` plus the exchange bars it lacks. Returns the frame and what happened:
     "" nothing missing, "filled", or "held" (left as it was)."""
@@ -193,7 +209,7 @@ def fill(prices: dict[str, pd.DataFrame], indices: dict[str, pd.DataFrame] | Non
             bad.append(str(e)[:120])
     if bad:
         ds.warn(f"NSE end-of-day prices: {len(bad)} of {len(days)} files not read (last: {bad[-1]}); Yahoo's prices used instead.")
-    info = {"session": max(got) if got else None, "filled": 0, "held": [], "dropped": 0}
+    info = {"session": max(got) if got else None, "filled": 0, "held": [], "mended": [], "dropped": 0}
     if not got:
         return info
     unread_today = any(f"{today:%Y%m%d}" in b for b in bad)
@@ -208,10 +224,14 @@ def fill(prices: dict[str, pd.DataFrame], indices: dict[str, pd.DataFrame] | Non
                 indices[s] = h.iloc[:-1]
 
     acts: dict[str, dict] = {}
+    seen: set[tuple] = set()    # the same event is listed on several days; two events can share one ex-date
     for d in got:
         try:
             for r in day_actions(d.date()).itertuples():
-                acts.setdefault(r.symbol, {})[r.ex] = r.factor
+                if (r.symbol, r.ex, round(r.factor, 6)) not in seen:
+                    seen.add((r.symbol, r.ex, round(r.factor, 6)))
+                    own = acts.setdefault(r.symbol, {})
+                    own[r.ex] = own.get(r.ex, 1.0) * r.factor
         except Exception as e:  # noqa: BLE001
             print(f"NSE corporate actions not read: {str(e)[:120]}")
     by: dict[str, dict] = {}
@@ -220,7 +240,11 @@ def fill(prices: dict[str, pd.DataFrame], indices: dict[str, pd.DataFrame] | Non
             by.setdefault(s, {})[d] = b
     for s, h in list(prices.items()):
         if s in by and len(h):
-            prices[s], what = extend(h, {d: pd.Series(b) for d, b in by[s].items()}, sorted(acts.get(s, {}).items()))
+            b_ = {d: pd.Series(b) for d, b in by[s].items()}
+            m = mend(h, b_)
+            if m is not h:
+                info["mended"].append(s)
+            prices[s], what = extend(m, b_, sorted(acts.get(s, {}).items()))
             if what == "filled":
                 info["filled"] += 1
             elif what == "held":
@@ -246,7 +270,8 @@ def fill(prices: dict[str, pd.DataFrame], indices: dict[str, pd.DataFrame] | Non
                 h = pd.concat([h, row[[c for c in h.columns if c in BAR]]]).sort_index()
         indices[name] = h
     print(f"NSE end-of-day files: to {info['session']:%Y-%m-%d}; {info['filled']} stocks brought up to date, "
-          f"{len(info['held'])} left on Yahoo's prices {info['held'][:15]}, {info['dropped']} unfinished bars dropped")
+          f"{len(info['held'])} left on Yahoo's prices {info['held'][:15]}, {info['dropped']} unfinished bars dropped, "
+          f"false jumps in Yahoo's history repaired: {info['mended']}")
     if len(info["held"]) > 0.02 * len(prices):
         ds.warn(f"{len(info['held'])} stocks could not be matched to NSE's file and may be a session behind.")
     return info
