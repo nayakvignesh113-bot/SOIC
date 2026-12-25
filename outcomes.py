@@ -1,7 +1,8 @@
 """Track record: what each scan's picks did next.
 
 One signal = a stock entering a scan (not seen in it for the last REENTRY sessions).
-Entry   = the open of the next session, the first price you could have paid.
+Entry   = the first open after the report came out, the first price you could have paid. Yahoo's
+          NSE prices often run a session late, so this can be two sessions after the prices scanned.
 Exit    = the close after 5, 21, 63 and 126 sessions, counting the entry day as the first.
 Judged against every other stock the scans could have picked that day (same price and
 liquidity floor), over the same days. The excess is after COST_PCT for buying and selling.
@@ -40,7 +41,7 @@ MIN_BLOCKS = 8          # nor on fewer separate stretches of time, each one hori
 FDR = 0.10              # share of false alarms accepted across all scans at one horizon
 CLIP = (-100.0, 300.0)  # a bad price tick must not decide a scan's average
 LOST_AFTER = 10         # sessions past the due date with no price before a signal is called lost
-COLS = ["scan", "rule_id", "symbol", "session", "entry", "status"] + [
+COLS = ["scan", "rule_id", "symbol", "session", "known", "entry", "status"] + [
     f"{k}{h}" for h in HORIZONS for k in ("ret", "avg", "med")]
 
 
@@ -77,18 +78,23 @@ class Market:
     def pos(self, session: str) -> int | None:
         return self._pos.get(session)
 
-    def ret(self, i: int, h: int) -> pd.Series:
-        """% return of every stock: next session's open after day i, to the close h sessions on.
+    def after(self, date: str) -> int:
+        """First session after a report's date. Reports come out in the evening or overnight."""
+        return int(self.days.searchsorted(pd.Timestamp(date), side="right"))
+
+    def ret(self, e: int, h: int) -> pd.Series:
+        """% return of every stock from the open of day e to the close h sessions on, day e being the first.
         A stock that stopped trading in between keeps its last price; it is not dropped."""
-        r = (self.last_px.iloc[i + h] / self.open.iloc[i + 1].where(lambda o: o > 0) - 1) * 100
+        r = (self.last_px.iloc[e + h - 1] / self.open.iloc[e].where(lambda o: o > 0) - 1) * 100
         return r.clip(*CLIP)
 
-    def bench(self, i: int, h: int) -> tuple[pd.Series, float, float]:
-        if (i, h) not in self._bench:
-            r = self.ret(i, h)
+    def bench(self, i: int, e: int, h: int) -> tuple[pd.Series, float, float]:
+        """Returns from day e, with the mean and median over stocks the scans could pick on day i."""
+        if (i, e, h) not in self._bench:
+            r = self.ret(e, h)
             u = r[self.pickable.iloc[i]].dropna()
-            self._bench[i, h] = (r, float(u.mean()), float(u.median()))
-        return self._bench[i, h]
+            self._bench[i, e, h] = (r, float(u.mean()), float(u.median()))
+        return self._bench[i, e, h]
 
     def session_of(self, close: pd.Series) -> str | None:
         """The session a stored report was made from, found by its closing prices: file dates mislead,
@@ -102,7 +108,7 @@ class Market:
 # ------------------------------------------------------------------ log
 def load() -> tuple[pd.DataFrame, dict]:
     p, s = TRACK / "signals.csv", TRACK / "state.json"
-    sig = pd.read_csv(p, dtype={"rule_id": str, "symbol": str, "session": str, "entry": str, "status": str},
+    sig = pd.read_csv(p, dtype={"rule_id": str, "symbol": str, "session": str, "known": str, "entry": str, "status": str},
                       keep_default_na=False, na_values=[""]) if p.exists() else pd.DataFrame(columns=COLS)
     st = json.loads(s.read_text()) if s.exists() else {"sessions": [], "last_seen": {}, "started": {}, "reports_read": []}
     return sig.reindex(columns=COLS), st
@@ -115,8 +121,8 @@ def save(sig: pd.DataFrame, st: dict) -> None:
 
 
 def log_session(sig: pd.DataFrame, st: dict, session: str, members: dict[str, list[str]],
-                ids: dict[str, str], mk: Market) -> pd.DataFrame:
-    """Add the stocks that entered each scan at `session`. The first session of a scan (or of a new
+                ids: dict[str, str], mk: Market, known: str) -> pd.DataFrame:
+    """Add the stocks that entered each scan at `session`, as reported on the date `known`. The first session of a scan (or of a new
     rule) only sets the starting point: nobody knows when those stocks had entered it."""
     if session in st["sessions"] or (st["sessions"] and session < st["sessions"][-1]):
         return sig
@@ -128,7 +134,7 @@ def log_session(sig: pd.DataFrame, st: dict, session: str, members: dict[str, li
             for s in syms:
                 was = mk.pos(seen[s]) if s in seen else None
                 if was is None or now - was > REENTRY:
-                    rows.append({"scan": scan, "rule_id": ids[scan], "symbol": s, "session": session, "status": "open"})
+                    rows.append({"scan": scan, "rule_id": ids[scan], "symbol": s, "session": session, "known": known, "status": "open"})
         else:
             st["started"][key] = session
         seen.update({s: session for s in syms})
@@ -158,7 +164,7 @@ def catch_up(sig: pd.DataFrame, st: dict, mk: Market, scans: list[dict], ids: di
                 for i, r in pd.read_excel(x, "Summary").iterrows():  # scan sheets follow the four fixed ones, in order
                     if rules.get(r["scan"]) == r["rule"]:   # a rule worded differently then is another rule
                         members[r["scan"]] = [str(s) for s in pd.read_excel(x, x.sheet_names[4 + i], index_col=0).index]
-                sig = log_session(sig, st, session, members, ids, mk)
+                sig = log_session(sig, st, session, members, ids, mk, p.stem)
             st["reports_read"].append(p.stem)
         except Exception as e:  # noqa: BLE001  one unreadable file must not stop the rest
             print(f"Track record: {p.name} not read ({e})")
@@ -171,25 +177,25 @@ def fill(sig: pd.DataFrame, mk: Market) -> pd.DataFrame:
     n = len(mk.days)
     sig = sig.astype({c: object for c in ("entry", "status")})
     for k in sig.index[sig["status"] == "open"]:
-        s, i = sig.at[k, "symbol"], mk.pos(sig.at[k, "session"])
-        if i is None or i + 1 >= n:
+        s, i, e = sig.at[k, "symbol"], mk.pos(sig.at[k, "session"]), mk.after(sig.at[k, "known"])
+        if i is None or e >= n:
             continue
         if s not in mk.close:
-            if n - 1 - i >= HORIZONS[0] + LOST_AFTER:
+            if n - e >= HORIZONS[0] + LOST_AFTER:
                 sig.at[k, "status"] = "lost"
             continue
         if pd.isna(sig.at[k, "entry"]):
-            o, hi, lo = (getattr(mk, a)[s].iloc[i + 1] for a in ("open", "high", "low"))
+            o, hi, lo = (getattr(mk, a)[s].iloc[e] for a in ("open", "high", "low"))
             if not o > 0:
                 sig.at[k, "status"] = "no trade"
                 continue
-            if hi == lo and o > mk.last_px[s].iloc[i] * 1.015:
+            if hi == lo and o > mk.last_px[s].iloc[e - 1] * 1.015:
                 sig.at[k, "status"] = "locked"  # stuck at its upper circuit all day: no one could buy
                 continue
-            sig.at[k, "entry"] = f"{mk.days[i + 1]:%Y-%m-%d}"
+            sig.at[k, "entry"] = f"{mk.days[e]:%Y-%m-%d}"
         for h in HORIZONS:
-            if pd.isna(sig.at[k, f"ret{h}"]) and i + h < n:
-                r, avg, med = mk.bench(i, h)
+            if pd.isna(sig.at[k, f"ret{h}"]) and e + h <= n:
+                r, avg, med = mk.bench(i, e, h)
                 if np.isfinite(r.get(s, np.nan)):
                     sig.loc[k, [f"ret{h}", f"avg{h}", f"med{h}"]] = [round(float(r[s]), 2), round(avg, 2), round(med, 2)]
         if pd.notna(sig.at[k, f"ret{HORIZONS[-1]}"]):
@@ -270,7 +276,7 @@ def summarise(sig: pd.DataFrame, st: dict, mk: Market, scans: list[dict], ids: d
 
 def markdown(o: dict) -> list[str]:
     L = ["## Track record", "",
-         f"{o['signals']} signals logged since {o['since']} ({o['sessions']} sessions). Entry at the next open; compared with "
+         f"{o['signals']} signals logged since {o['since']} ({o['sessions']} sessions). Entry at the first open after each report; compared with "
          f"the average stock the scans could have picked, after {o['cost_pct']}% costs.", ""]
     any_ = False
     for h in o["horizons"]:
@@ -298,9 +304,10 @@ def update(prices: dict, scans: list[dict], new_cfg: dict, cfg: dict, today: dic
     sig = catch_up(sig, st, mk, scans, ids, skip=report)
     if today is not None:
         session = f"{mk.days[-1]:%Y-%m-%d}"
-        if session in st["sessions"]:
-            ds.warn(f"Prices are the same session as an earlier scan ({session}): a market holiday, or Yahoo has not updated.")
-        sig = log_session(sig, st, session, today, ids, mk)
+        if session < report:
+            again = ", already scanned once" if session in st["sessions"] else ""
+            ds.warn(f"Prices end at {session}{again}, not {report}: Yahoo is behind, or the market was closed.")
+        sig = log_session(sig, st, session, today, ids, mk, report)
         st["reports_read"] = sorted(set(st["reports_read"]) | {report})
     sig = fill(sig, mk)
     save(sig, st)

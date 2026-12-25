@@ -19,7 +19,8 @@ per day (Excel files older than 30 days are pruned, except Fridays).
 ## Track record
 Every run logs the stocks that entered each scan and works out what earlier ones did since. Code and settings: `outcomes.py`.
 - **Signal**: a stock entering a scan it had not been in for 21 sessions. Stocks already in a scan on the first tracked day are not counted.
-- **Entry**: the next session's open. A stock locked at its upper circuit all that day counts as unbuyable.
+- **Entry**: the first open after the report came out. Yahoo's NSE prices often run a session late, so a report can be built
+  on the day before's closes; the entry is still a price you could have paid. A stock locked at its upper circuit all that day counts as unbuyable.
 - **Outcome**: return after 5, 21, 63 and 126 sessions, minus the average return of every stock the scans could have picked that
   day (same price and liquidity floor), minus an assumed 0.5% for costs. Taxes are not included.
 - **Hit rate**: share of signals that beat the median stock. A coin toss scores 50%.

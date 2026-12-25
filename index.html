@@ -268,14 +268,14 @@ function trackView() {
   const render = () => {
     const rows = TR.scans.map(r => ({...r, ...r.h[trH], _id: r.scan}));
     const rank = {beats: 0, "no edge shown": 1, lags: 1, "too early": 2};
-    const list = sorted(rows); if (sortK === "excess") list.sort((a, b) => rank[a.verdict] - rank[b.verdict]);
+    const list = sorted(rows); if (sortK === "excess") list.sort((a, b) => rank[a.verdict] - rank[b.verdict] || (a.verdict === "too early" ? b.n - a.n : 0)); // no ranking by results that are still noise
     const th = `<tr><th class="l">Scan</th><th class="l">Verdict</th>${cols.map(c => c[0] === "range" ? "<th>95% range</th>" : `<th data-k="${c[0]}">${c[1]}${sortK === c[0] ? (sortD < 0 ? " ▾" : " ▴") : ""}</th>`).join("")}</tr>`;
     const body = list.map(r => `<tr data-scan="${esc(r.scan)}"><td class="l"><span class="sym">${esc(r.scan)}</span></td><td class="l">${vBadge(r)}</td>${cols.map(c => c[0] === "range" ? `<td>${rng(r)}</td>` : `<td class="${cls(r[c[0]], c[3])}">${f(r[c[0]], c[2], c[3])}</td>`).join("")}</tr>`).join("");
     $("#main").innerHTML = `<h2>Track record</h2>
       <div class="meta">What each scan's picks did next. ${f(TR.signals, 0)} signals over ${TR.sessions} sessions since ${esc(TR.since)}; prices to ${esc(TR.through)}.</div>
       <div class="seg" role="group" aria-label="Sessions held">${TR.horizons.map(h => `<button data-h="${h}" aria-pressed="${h === trH}">${h} sessions</button>`).join("")}</div>
       <div class="tw"><table><thead>${th}</thead><tbody>${body}</tbody></table></div>
-      <div class="meta" style="margin-top:12px">Bought at the next session's open. "vs average" is against every stock the scans could have picked that day, after ${TR.cost_pct}% costs, before tax. A coin toss beats the median 50% of the time.
+      <div class="meta" style="margin-top:12px">Bought at the first open after each report came out. "vs average" is against every stock the scans could have picked that day, after ${TR.cost_pct}% costs, before tax. A coin toss beats the median 50% of the time.
       A verdict needs ${TR.min_signals} finished signals over ${TR.min_blocks} separate stretches of ${trH} sessions, and must hold up against luck across all scans tested. Until then the numbers are noise.</div>`;
     $("#main").querySelectorAll("button[data-h]").forEach(b => b.onclick = () => { trH = +b.dataset.h; render(); });
     $("#main").querySelectorAll("th[data-k]").forEach(t => t.onclick = () => { const k = t.dataset.k; sortD = sortK === k ? -sortD : -1; sortK = k; render(); });

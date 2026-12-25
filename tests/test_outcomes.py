@@ -32,7 +32,7 @@ def fresh(): return pd.DataFrame(columns=O.COLS), {"sessions": [], "last_seen": 
 def run_log(m, plan, ids={"A": "r1"}):
     sig, st = fresh()
     for i, mem in plan:
-        sig = O.log_session(sig, st, day(m, i), mem, ids, m)
+        sig = O.log_session(sig, st, day(m, i), mem, ids, m, day(m, i))
     return sig, st
 
 
@@ -54,7 +54,7 @@ def test_same_session_twice_and_new_rule():
     m = mk(world())
     sig, st = run_log(m, [(100, {"A": []}), (101, {"A": ["S001"]}), (101, {"A": ["S001", "S002"]})])
     assert len(sig) == 1
-    sig = O.log_session(sig, st, day(m, 102), {"A": ["S003"]}, {"A": "r2"}, m)
+    sig = O.log_session(sig, st, day(m, 102), {"A": ["S003"]}, {"A": "r2"}, m, day(m, 102))
     assert len(sig) == 1 and st["started"]["A|r2"] == day(m, 102)
 
 
@@ -68,6 +68,20 @@ def test_entry_is_next_open_exit_is_nth_close_by_hand():
     everyone = [(x.Close.iloc[106] / x.Open.iloc[102] - 1) * 100 for x in px.values()]
     assert r["avg5"] == pytest.approx(np.mean(everyone), abs=0.006)
     assert r["med5"] == pytest.approx(np.median(everyone), abs=0.006)
+
+
+def test_a_report_built_on_late_prices_cannot_buy_before_it_came_out():
+    """The 24 Dec 2026 report held 23 Dec closes and came out after the 24 Dec session."""
+    px = world(); m = mk(px); sig, st = fresh()
+    sig = O.log_session(sig, st, day(m, 100), {"A": []}, {"A": "r"}, m, day(m, 101))
+    sig = O.log_session(sig, st, day(m, 101), {"A": ["S005"]}, {"A": "r"}, m, day(m, 102))
+    r = O.fill(sig, m).iloc[0]
+    assert r["entry"] == day(m, 103)
+    d = px["S005"]
+    assert r["ret5"] == pytest.approx((d.Close.iloc[107] / d.Open.iloc[103] - 1) * 100, abs=0.006)
+    # a report dated on a weekend buys on Monday
+    fri = next(i for i in range(110, 120) if m.days[i].weekday() == 4)
+    assert m.after(f"{m.days[fri] + pd.Timedelta(days=2):%Y-%m-%d}") == fri + 1
 
 
 def test_not_due_yet_stays_empty_and_done_is_frozen():
@@ -109,7 +123,7 @@ def _sim(seed, edge=0.0, sessions=230, per_day=2, scans=1):
     m = mk(px); sig, st = fresh(); ids = {k: "r" for k in picks} | {"7-NEW": "r"}
     for j in range(sessions):
         i = picks["X0"][j][0]
-        sig = O.log_session(sig, st, day(m, i), {k: v[j][1] for k, v in picks.items()}, ids, m)
+        sig = O.log_session(sig, st, day(m, i), {k: v[j][1] for k, v in picks.items()}, ids, m, day(m, i))
     sig = O.fill(sig, m)
     sc = [{"name": k, "cat": "c", "fidelity": "ours"} for k in picks]
     return O.summarise(sig, st, m, sc, ids)
@@ -142,7 +156,7 @@ def test_update_reads_stored_reports_by_price_not_file_name(tmp_path, monkeypatc
     def scan_a(F): return F.close > 0
     S = [{"name": "A", "cat": "c", "fidelity": "ours", "rule": "rule a", "fn": scan_a, "sort": "rs"}]
     # third file repeats the second one's prices, as on 21 Dec 2026
-    for name, i, syms in (("2026-07-01", 130, ["S001"]), ("2026-07-02", 131, ["S001", "S002"]), ("2026-07-03", 131, ["S001", "S009"])):
+    for name, i, syms in (("2026-07-02", 130, ["S001"]), ("2026-07-03", 131, ["S001", "S002"]), ("2026-07-06", 131, ["S001", "S009"])):
         with pd.ExcelWriter(tmp_path / f"{name}.xlsx") as w:
             pd.DataFrame([{"category": "c", "scan": "A", "rule": "rule a"}]).to_excel(w, sheet_name="Summary", index=False)
             for s in ("Market", "Industries"):
